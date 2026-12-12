@@ -2,1535 +2,794 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2f3f5">
-<meta name="format-detection" content="telephone=no">
-<title>华为账号</title>
-<!-- ===== 内联 CSS（原 style.css） ===== -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>枫叶国际 · PG 电子</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#f2f3f5;--card:#fff;--txt:#0d0d0f;--sub:#8a8f99;--line:rgba(0,0,0,.07);
-  --gold:#b8912f;--gold-l:#f0dfae;--gold-s:#8c6b1c;--blue:#0a59f7;--red:#e5443c;
+  --bg:#f4f5f7; --card:#ffffff; --line:#e6e8ec; --line2:#f0f1f3;
+  --txt:#22262e; --sub:#8a909b; --dim:#aeb3bc;
+  --blue:#3b6cf6; --blue-l:#eaf0ff; --green:#28a86b; --orange:#e8902a; --red:#e05a5a;
 }
-html{-webkit-text-size-adjust:100%}
-html,body{min-height:100%}
-body{
-  font-family:"HarmonyOS Sans SC","HarmonyOS Sans","PingFang SC",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
-  background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased;overflow-x:hidden;
-}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","WenQuanYi Micro Hei","Microsoft YaHei",sans-serif;
+  color:var(--txt);background:#e9ebef;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.phone{position:relative;width:100%;max-width:430px;height:100dvh;max-height:940px;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;background:var(--bg)}
+@media(min-width:520px){.phone{height:900px;border-radius:24px;box-shadow:0 20px 60px rgba(30,40,60,.2);border:6px solid #fff}}
 
-/* ============ 导航栏 ============ */
-.navbar{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;
-  display:flex;align-items:center;justify-content:center;
-  background:rgba(242,243,245,.86);
-  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
-  border-bottom:1px solid transparent;transition:border-color .3s}
-.navbar.scrolled{border-bottom-color:var(--line)}
-.navbar .title{font-size:17px;font-weight:600;letter-spacing:.01em;
-  max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.navbar .back,.navbar .more{position:absolute;top:50%;transform:translateY(-50%);
-  width:38px;height:38px;display:grid;place-items:center;border-radius:50%;
-  transition:background .2s;cursor:pointer}
-.navbar .back{left:10px}
-.navbar .more{right:10px}
-.navbar .back:active,.navbar .more:active{background:rgba(0,0,0,.055)}
-.navbar .back svg{width:20px;height:20px;stroke:var(--txt);stroke-width:2.1;fill:none;
-  stroke-linecap:round;stroke-linejoin:round}
-.navbar .more i{display:block;width:3.2px;height:3.2px;border-radius:50%;background:var(--txt);
-  box-shadow:0 -5.5px 0 var(--txt),0 5.5px 0 var(--txt)}
-.navbar .back{visibility:hidden}
-.navbar.has-back .back{visibility:visible}
+/* ===== 开屏加载（普通） ===== */
+.splash{position:absolute;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;transition:opacity .5s}
+.splash.hide{opacity:0;pointer-events:none}
+.sp-logo{width:64px;height:64px;border-radius:16px;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:22px;font-weight:800;margin-bottom:18px}
+.sp-spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .9s linear infinite;margin-bottom:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sp-title{font-size:20px;font-weight:700;letter-spacing:2px}
+.sp-sub{font-size:11px;color:var(--sub);margin-top:7px;letter-spacing:1px}
+.sp-bar{width:180px;height:4px;border-radius:4px;background:var(--line);margin-top:28px;overflow:hidden}
+.sp-bar i{display:block;height:100%;width:0;background:var(--blue);animation:ld 2.4s ease forwards}
+@keyframes ld{to{width:100%}}
+.sp-tip{font-size:11px;color:var(--sub);margin-top:12px}
+.sp-foot{position:absolute;bottom:30px;font-size:10px;color:var(--dim);text-align:center;line-height:1.8}
 
-/* ============ 视图 ============ */
-.view{display:none;padding-top:56px;padding-bottom:48px;min-height:100vh}
-.view.active{display:block;animation:slideIn .3s cubic-bezier(.22,.86,.24,1)}
-@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-.view.backactive{animation:slideBack .3s cubic-bezier(.22,.86,.24,1)}
-@keyframes slideBack{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
-.page{max-width:560px;margin:0 auto;padding:0 0 20px}
+/* ===== 页面 ===== */
+.pages{position:relative;z-index:2;flex:1;overflow:hidden}
+.page{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 120px;scrollbar-width:none;display:none}
+.page::-webkit-scrollbar{display:none}
+.page.active{display:block}
+.page-fade{position:absolute;z-index:45;left:0;right:0;bottom:0;height:96px;pointer-events:none;background:linear-gradient(to bottom,transparent,rgba(244,245,247,.85) 55%,var(--bg))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(30,40,60,.04)}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+.sec h3{font-size:15px;font-weight:700}
+.sec small{font-size:11px;color:var(--sub)}
+.sec small b{color:var(--blue);font-weight:600}
+.phead{padding:18px 2px 2px}
+.phead h1{font-size:21px;font-weight:700}
+.phead p{font-size:11px;color:var(--sub);margin-top:5px}
 
-/* ============ 至尊卡 ============ */
-.hero{padding:16px 16px 0}
-.vipcard{position:relative;border-radius:20px;overflow:hidden;isolation:isolate;
-  background:linear-gradient(148deg,#1a1509,#2b2110 38%,#1c1710 70%,#141008);
-  padding:22px 20px 20px;
-  box-shadow:0 12px 34px -12px rgba(60,44,10,.55),0 2px 8px rgba(0,0,0,.16)}
-.vipcard::before{content:"";position:absolute;inset:0;border-radius:20px;padding:1px;
-  background:linear-gradient(135deg,rgba(240,223,174,.75),rgba(184,145,47,.22) 40%,rgba(240,223,174,.10) 62%,rgba(240,223,174,.6));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.vipcard::after{content:"";position:absolute;top:-40%;left:-60%;width:45%;height:180%;
-  background:linear-gradient(90deg,transparent,rgba(255,240,200,.16),transparent);
-  transform:rotate(16deg);animation:sheen 5.6s ease-in-out infinite;pointer-events:none}
-@keyframes sheen{0%{left:-60%}52%,100%{left:135%}}
-.spark{position:absolute;inset:0;pointer-events:none;opacity:.5}
-.spark i{position:absolute;width:1.5px;height:1.5px;border-radius:50%;background:#f0dfae;
-  animation:tw 4.5s ease-in-out infinite}
-@keyframes tw{0%,100%{opacity:.08}50%{opacity:.85}}
-.vip-top{display:flex;align-items:center;gap:14px;position:relative;z-index:2}
-.avatar{width:56px;height:56px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
-  font-size:21px;font-weight:600;color:#f0dfae;
-  background:radial-gradient(circle at 32% 28%,#3a2d15,#20180b);
-  border:1.5px solid rgba(240,223,174,.55);
-  box-shadow:0 0 0 3px rgba(184,145,47,.14),0 0 18px rgba(184,145,47,.28)}
-.vip-name{flex:1;min-width:0}
-.vip-name .n{font-size:19px;font-weight:600;letter-spacing:.03em;line-height:1.25;
-  background:linear-gradient(96deg,#f7ecd0,#e8ce8b 34%,#b8912f 62%,#f2e2b8);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  display:flex;align-items:center;gap:7px}
-.vip-name .n svg{width:15px;height:15px;flex:0 0 auto}
-.vip-name .tagline{font-size:10.5px;letter-spacing:.18em;color:rgba(240,223,174,.55);
-  margin-top:6px;text-transform:uppercase}
-.vip-badge{flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.16em;color:#241a04;
-  padding:4px 9px;border-radius:4px;
-  background:linear-gradient(135deg,#f7ecd0,#d8b45e 52%,#b8912f);
-  box-shadow:0 3px 10px rgba(184,145,47,.4)}
-.vip-line{height:1px;margin:18px 0 16px;position:relative;z-index:2;
-  background:linear-gradient(90deg,transparent,rgba(240,223,174,.28),transparent)}
-.vip-stats{display:grid;grid-template-columns:repeat(3,1fr);position:relative;z-index:2}
-.vip-stats>div{text-align:center;position:relative}
-.vip-stats>div+div::before{content:"";position:absolute;left:0;top:12%;height:76%;width:1px;
-  background:linear-gradient(180deg,transparent,rgba(240,223,174,.2),transparent)}
-.vip-stats b{display:block;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;
-  background:linear-gradient(180deg,#f8efd6,#d3ab52);
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.vip-stats span{display:block;font-size:9.5px;color:rgba(240,223,174,.45);margin-top:6px;letter-spacing:.14em}
-.vip-prog{position:relative;z-index:2;margin-top:18px}
-.vip-prog .ph{display:flex;justify-content:space-between;font-size:10px;
-  color:rgba(240,223,174,.5);margin-bottom:8px}
-.vip-prog .ph b{color:#e8ce8b;font-weight:500}
-.vip-prog .track{height:3px;border-radius:99px;background:rgba(240,223,174,.12);overflow:hidden}
-.vip-prog .fill{height:100%;width:0;border-radius:99px;
-  background:linear-gradient(90deg,#8c6b1c,#d8b45e 60%,#f7ecd0);
-  box-shadow:0 0 10px rgba(216,180,94,.7);
-  transition:width 1.5s cubic-bezier(.22,.86,.24,1)}
+/* 头部 */
+.head{display:flex;align-items:center;gap:10px;padding:16px 2px 12px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:16px;font-weight:800;flex:none}
+.h-txt{flex:1;min-width:0}
+.h-txt h1{font-size:16px;font-weight:700}
+.h-txt p{font-size:10px;color:var(--sub);margin-top:3px}
+.h-new{font-size:10px;color:var(--orange);background:#fff4e6;border:1px solid #ffe2bd;padding:3px 7px;border-radius:5px;white-space:nowrap}
+.h-ico{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;background:#fff;position:relative;cursor:pointer;flex:none}
+.h-ico svg{width:16px;height:16px;stroke:#6b7280;fill:none;stroke-width:1.6}
+.dot{position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
+.avt{width:32px;height:32px;border-radius:9px;background:#dfe6fb;color:var(--blue);display:grid;place-items:center;font-size:13px;font-weight:700;cursor:pointer;flex:none}
 
-/* ============ 九宫格 ============ */
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:14px 16px 0;
-  background:var(--card);border-radius:16px;padding:16px 6px 4px;
-  box-shadow:0 1px 2px rgba(0,0,0,.03),0 0 0 .5px rgba(0,0,0,.04)}
-.q{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 2px 14px;
-  border-radius:12px;cursor:pointer;transition:background .18s}
-.q:active{background:rgba(0,0,0,.04)}
-.q .qi{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
-  background:linear-gradient(150deg,#f5f6f8,#eceef1)}
-.q .qi svg{width:22px;height:22px;stroke:#4a5160;stroke-width:1.75;fill:none;
-  stroke-linecap:round;stroke-linejoin:round}
-.q .qi.gold{background:linear-gradient(150deg,#fbf3dd,#f2e3bf)}
-.q .qi.gold svg{stroke:var(--gold-s)}
-.q .qi.ai{background:linear-gradient(150deg,#eef2ff,#e2e9ff)}
-.q .qi.ai svg{stroke:#3b5bdb}
-.q span{font-size:11px;color:#3d434e;letter-spacing:.02em;text-align:center;line-height:1.3}
+/* 资金卡：充值 / 提现 直达 */
+.fund{padding:16px;margin-top:2px}
+.fund .f-top{display:flex;justify-content:space-between;align-items:center}
+.fund .f-lbl{font-size:11px;color:var(--sub)}
+.fund .f-tag{font-size:10px;color:var(--sub);border:1px solid var(--line);padding:2px 7px;border-radius:5px}
+.fund .f-num{font-size:28px;font-weight:700;margin:9px 0 3px;letter-spacing:-.5px}
+.fund .f-num small{font-size:12px;color:var(--sub);font-weight:400;margin-left:5px}
+.fund .f-sub{font-size:10px;color:var(--dim);margin-bottom:14px}
+.f-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f-btn{height:42px;border:0;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+.f-btn:active{transform:scale(.97)}
+.f-btn.pri{background:var(--blue);color:#fff}
+.f-btn.sec{background:var(--blue-l);color:var(--blue);border:1px solid #d6e2ff}
 
-/* ============ 分组卡片 ============ */
-.section{margin-top:24px}
-.section-title{font-size:12.5px;font-weight:500;color:var(--sub);letter-spacing:.06em;
-  padding:0 28px 10px;display:flex;align-items:center;justify-content:space-between}
-.section-title .lk{font-size:11.5px;color:var(--blue);letter-spacing:0;cursor:pointer}
-.group{background:var(--card);border-radius:14px;margin:0 16px;overflow:hidden;
-  box-shadow:0 1px 2px rgba(0,0,0,.03),0 0 0 .5px rgba(0,0,0,.04)}
-.row{display:flex;align-items:center;gap:13px;min-height:54px;padding:13px 16px;
-  position:relative;transition:background .18s;cursor:pointer}
-.row+.row::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--line)}
-.row:active{background:rgba(0,0,0,.028)}
-.row .ico{width:28px;height:28px;flex:0 0 auto;border-radius:7px;display:grid;place-items:center;
-  background:linear-gradient(150deg,#f0f1f3,#e7e9ec)}
-.row .ico svg{width:15px;height:15px;stroke:#5b6270;stroke-width:1.7;fill:none;
-  stroke-linecap:round;stroke-linejoin:round}
-.row .ico.gold{background:linear-gradient(150deg,#fbf3dd,#f2e3bf)}
-.row .ico.gold svg{stroke:var(--gold-s)}
-.row .ico.ai{background:linear-gradient(150deg,#eef2ff,#e2e9ff)}
-.row .ico.ai svg{stroke:#3b5bdb}
-.row .label{flex:1;min-width:0;font-size:14.5px;letter-spacing:.01em}
-.row .label em{display:block;font-style:normal;font-size:11px;color:var(--sub);
-  margin-top:3px;line-height:1.45}
-.row .value{font-size:13.5px;color:var(--sub);max-width:52%;text-align:right;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
-.row .value.gold{color:var(--gold);font-weight:500}
-.row .value.blue{color:var(--blue)}
-.row .value.red{color:var(--red)}
-.row .chev{flex:0 0 auto;width:7px;height:7px;margin-left:2px;
-  border-right:1.4px solid #c3c7ce;border-top:1.4px solid #c3c7ce;transform:rotate(45deg)}
-.sw{flex:0 0 auto;width:44px;height:26px;border-radius:99px;background:#e3e5e9;
-  position:relative;transition:background .25s}
-.sw::after{content:"";position:absolute;top:2.5px;left:2.5px;width:21px;height:21px;
-  border-radius:50%;background:#fff;box-shadow:0 1.5px 4px rgba(0,0,0,.18);
-  transition:transform .25s cubic-bezier(.3,.9,.3,1)}
-.sw.on{background:#34c759}
-.sw.on::after{transform:translateX(18px)}
+/* 公告 */
+.notice{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:10px;margin-top:10px;background:#fff;border:1px solid var(--line);font-size:11px}
+.notice b{color:var(--blue);white-space:nowrap;font-size:10px}
+.notice span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* Petal One */
-.petal{margin:0 16px;border-radius:14px;overflow:hidden;position:relative;
-  background:linear-gradient(120deg,#fdf9ee,#f7efd8 46%,#f3e6c4);
-  box-shadow:0 1px 2px rgba(0,0,0,.03),0 0 0 .5px rgba(184,145,47,.18);
-  padding:16px;display:flex;align-items:center;gap:13px;cursor:pointer}
-.petal:active{filter:brightness(.98)}
-.plogo{width:38px;height:38px;flex:0 0 auto;border-radius:11px;position:relative;
-  background:linear-gradient(140deg,#241a04,#3d2f12);box-shadow:0 4px 12px rgba(60,44,10,.3)}
-.plogo span{position:absolute;bottom:11px;left:50%;transform-origin:bottom;width:2.5px;
-  height:14px;border-radius:2px;background:linear-gradient(180deg,#f7ecd0,#b8912f)}
-.plogo span:nth-child(1){transform:translateX(-50%) rotate(-38deg);height:11px;opacity:.9}
-.plogo span:nth-child(2){transform:translateX(-50%) rotate(-19deg);height:13px;opacity:.95}
-.plogo span:nth-child(3){transform:translateX(-50%)}
-.plogo span:nth-child(4){transform:translateX(-50%) rotate(19deg);height:13px;opacity:.95}
-.plogo span:nth-child(5){transform:translateX(-50%) rotate(38deg);height:11px;opacity:.9}
-.petal .ptxt{flex:1;min-width:0}
-.petal .ptxt b{display:block;font-size:15px;font-weight:600;
-  background:linear-gradient(96deg,#8c6b1c,#b8912f 50%,#8c6b1c);
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.petal .ptxt span{display:block;font-size:11.5px;color:#9a8452;margin-top:4px}
-.petal .pgo{flex:0 0 auto;font-size:11px;font-weight:600;letter-spacing:.1em;color:#7a5c12;
-  border:1px solid rgba(184,145,47,.45);padding:5px 11px;border-radius:99px}
+/* 功能宫格 */
+.grid10{display:grid;grid-template-columns:repeat(5,1fr);gap:14px 4px;padding:16px 8px}
+.gi{text-align:center;cursor:pointer}
+.gi:active{transform:scale(.92)}
+.gi .box{width:42px;height:42px;margin:0 auto 6px;border-radius:11px;display:grid;place-items:center;background:#f2f5fd;border:1px solid #e8edfa}
+.gi .box svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.gi .n{font-size:11px;font-weight:600}
+.gi .s{font-size:9px;color:var(--dim);margin-top:2px}
 
-.logout{margin:22px 16px 8px;background:#fff;border-radius:14px;text-align:center;padding:15px;
-  font-size:15px;color:var(--red);cursor:pointer;
-  box-shadow:0 1px 2px rgba(0,0,0,.03),0 0 0 .5px rgba(0,0,0,.04);transition:background .18s}
-.logout:active{background:#fdf2f1}
-.foot{text-align:center;font-size:10.5px;color:#b3b7be;line-height:2;letter-spacing:.1em;
-  margin-top:24px;padding:0 20px}
-.foot b{font-weight:600;letter-spacing:.16em;
-  background:linear-gradient(96deg,#c9a24a,#e8ce8b 50%,#c9a24a);
-  -webkit-background-clip:text;background-clip:text;color:transparent}
+/* 游戏卡 */
+.games{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.games::-webkit-scrollbar{display:none}
+.gcard{flex:0 0 150px;cursor:pointer}
+.gcard:active{transform:scale(.97)}
+.gcover{height:82px;border-radius:10px 10px 0 0;display:grid;place-items:center;font-size:30px;color:#fff;position:relative}
+.gv1{background:#6f8cf8}.gv2{background:#59b6a8}.gv3{background:#e9a45c}.gv4{background:#a67fd8}.gv5{background:#6aa9d8}
+.gcover .gno{position:absolute;left:8px;top:7px;font-size:9px;background:rgba(255,255,255,.22);padding:2px 6px;border-radius:4px}
+.gbody{padding:9px 10px 10px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;background:#fff}
+.gbody h5{font-size:12px;font-weight:700}
+.gbody p{font-size:10px;color:var(--sub);margin-top:4px}
+.gbody .ggo{margin-top:8px;font-size:10px;color:var(--blue);text-align:center;border:1px solid #dce6ff;background:var(--blue-l);padding:5px 0;border-radius:6px}
 
-/* ============ 子页面 ============ */
-.pagetitle{padding:18px 28px 8px;font-size:26px;font-weight:600;letter-spacing:-.01em}
-.pagesub{padding:0 28px 12px;font-size:12.5px;color:var(--sub);line-height:1.65}
-.desc{padding:10px 28px 0;font-size:11.5px;color:var(--sub);line-height:1.7}
+/* 普通列表 */
+.rows{padding:0 12px}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line2)}
+.row:last-child{border:0}
+.row .ri{width:32px;height:32px;border-radius:9px;background:#f2f5fd;display:grid;place-items:center;flex:none}
+.row .ri svg{width:16px;height:16px;stroke:var(--blue);fill:none;stroke-width:1.6}
+.row .rt{flex:1;min-width:0}
+.row .rt h4{font-size:12px;font-weight:600}
+.row .rt p{font-size:10px;color:var(--sub);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .rr{font-size:11px;color:var(--sub);text-align:right;flex:none}
+.st{font-size:9px;padding:2px 6px;border-radius:5px;display:inline-block;margin-top:5px}
+.st.ok{color:var(--green);background:#eaf8f1}.st.run{color:var(--orange);background:#fff4e6}.st.off{color:var(--sub);background:#f2f3f5}
 
-.hero-mini{margin:16px 16px 0;border-radius:16px;padding:18px;position:relative;overflow:hidden;
-  background:linear-gradient(140deg,#1b1608,#2a2010 60%,#171309);
-  box-shadow:0 8px 24px -10px rgba(60,44,10,.5)}
-.hero-mini::before{content:"";position:absolute;inset:0;border-radius:16px;padding:1px;
-  background:linear-gradient(135deg,rgba(240,223,174,.6),rgba(184,145,47,.12) 50%,rgba(240,223,174,.45));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.hero-mini h3{font-size:17px;font-weight:600;letter-spacing:.02em;
-  background:linear-gradient(96deg,#f7ecd0,#e8ce8b 40%,#c9a24a);
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-mini p{font-size:11.5px;color:rgba(240,223,174,.5);margin-top:7px;letter-spacing:.04em;line-height:1.6}
+/* 标签 */
+.tags{display:flex;gap:7px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.tags::-webkit-scrollbar{display:none}
+.tag{white-space:nowrap;font-size:11px;padding:7px 13px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--sub);cursor:pointer}
+.tag.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.cg{padding:13px;cursor:pointer}
+.cg:active{transform:scale(.97)}
+.cg .ce{font-size:22px}
+.cg h4{font-size:13px;font-weight:700;margin:8px 0 3px}
+.cg p{font-size:10px;color:var(--sub)}
+.cg .cn{font-size:10px;color:var(--blue);margin-top:8px}
 
-.banner{margin:16px 16px 0;border-radius:16px;padding:20px;color:#fff;position:relative;overflow:hidden}
-.banner.ai{background:linear-gradient(135deg,#2d3fd6,#5b3fd6 45%,#8b3fd6)}
-.banner.blue{background:linear-gradient(135deg,#0a59f7,#3d8bff)}
-.banner.green{background:linear-gradient(135deg,#0f9d58,#34c759)}
-.banner.orange{background:linear-gradient(135deg,#e8781d,#f2a53c)}
-.banner h3{font-size:16.5px;font-weight:600;letter-spacing:.02em}
-.banner p{font-size:12px;opacity:.82;margin-top:6px;line-height:1.6}
-.banner .blob{position:absolute;right:-30px;top:-30px;width:130px;height:130px;
-  border-radius:50%;background:rgba(255,255,255,.13)}
-.banner .blob2{position:absolute;right:24px;bottom:-46px;width:90px;height:90px;
-  border-radius:50%;background:rgba(255,255,255,.09)}
-
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 16px}
-.g3{background:var(--card);border-radius:14px;padding:18px 6px;text-align:center;cursor:pointer;
-  box-shadow:0 1px 2px rgba(0,0,0,.03),0 0 0 .5px rgba(0,0,0,.04);
-  transition:transform .18s,background .18s}
-.g3:active{transform:scale(.965);background:#fafafb}
-.g3 .gi{width:40px;height:40px;margin:0 auto 9px;border-radius:13px;display:grid;place-items:center;
-  background:linear-gradient(150deg,#f5f6f8,#eaecf0)}
-.g3 .gi svg{width:20px;height:20px;stroke:#4a5160;stroke-width:1.75;fill:none;
-  stroke-linecap:round;stroke-linejoin:round}
-.g3 .gi.gold{background:linear-gradient(150deg,#fbf3dd,#f1e2bd)}
-.g3 .gi.gold svg{stroke:var(--gold-s)}
-.g3 .gi.ai{background:linear-gradient(150deg,#eef2ff,#e2e9ff)}
-.g3 .gi.ai svg{stroke:#3b5bdb}
-.g3 b{display:block;font-size:11.5px;font-weight:400;color:#3d434e;line-height:1.35}
-
-.kv{padding:14px 16px;position:relative}
-.kv+.kv::before{content:"";position:absolute;left:16px;right:16px;top:0;height:.5px;background:var(--line)}
-.kv .k{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.03em}
-.kv .v{font-size:15px;letter-spacing:.01em}
-.kv .v.gold{color:var(--gold);font-weight:500}
-.kv .v.mono{font-variant-numeric:tabular-nums;letter-spacing:.04em}
-
-/* 横滑卡片 */
-.hscroll{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 14px;
-  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.hscroll::-webkit-scrollbar{display:none}
-.mcard{flex:0 0 76%;scroll-snap-align:center;border-radius:16px;padding:18px;color:#fff;
-  position:relative;overflow:hidden;min-height:118px;display:flex;flex-direction:column;
-  justify-content:space-between;cursor:pointer}
-.mcard:active{transform:scale(.98)}
-.mcard.gold1{background:linear-gradient(135deg,#3a2c0a,#6b501a 50%,#2e2409)}
-.mcard.purple{background:linear-gradient(135deg,#3b2b7a,#6b4fd6 55%,#4a2f96)}
-.mcard.teal{background:linear-gradient(135deg,#0d4a5c,#1583a0 55%,#0b3d4d)}
-.mcard .mt{font-size:13px;font-weight:600;letter-spacing:.06em;opacity:.95}
-.mcard .ms{font-size:10.5px;opacity:.62;margin-top:5px;letter-spacing:.04em}
-.mcard .mb{font-size:11px;opacity:.9;margin-top:14px;letter-spacing:.04em}
-.mcard .mblob{position:absolute;right:-24px;top:-24px;width:100px;height:100px;
-  border-radius:50%;background:rgba(255,255,255,.1)}
-
-/* AI 对话 */
-.chat{padding:12px 16px 0}
-.msg{display:flex;gap:10px;margin-bottom:14px;animation:fadeUp .35s ease both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.msg .mav{width:30px;height:30px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;
-  background:linear-gradient(135deg,#2d3fd6,#8b3fd6);color:#fff;font-size:12px;font-weight:600}
-.msg .mb{background:#fff;border-radius:14px 14px 14px 4px;padding:11px 14px;font-size:13.5px;
-  line-height:1.65;box-shadow:0 1px 2px rgba(0,0,0,.03),0 0 0 .5px rgba(0,0,0,.04);max-width:82%}
+/* 客服 */
+.svc{display:flex;align-items:center;gap:11px;padding:14px}
+.svc .sa{width:44px;height:44px;border-radius:11px;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:18px;flex:none}
+.svc h3{font-size:13px;font-weight:700}.svc p{font-size:10px;color:var(--sub);margin-top:5px}
+.svc .on{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:5px}
+.svc button{margin-left:auto;background:var(--blue);color:#fff;border:0;padding:8px 12px;border-radius:8px;font-size:11px;cursor:pointer;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.chip{font-size:11px;padding:7px 11px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--sub);cursor:pointer}
+.chip:active{background:var(--blue-l);color:var(--blue)}
+.chat{padding:13px;max-height:240px;overflow-y:auto;scrollbar-width:none}
+.chat::-webkit-scrollbar{display:none}
+.msg{display:flex;gap:8px;margin-bottom:11px;align-items:flex-end}
+.msg .ma{width:26px;height:26px;border-radius:8px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700;flex:none}
+.bub{max-width:78%;padding:9px 11px;border-radius:10px;font-size:12px;line-height:1.65;background:#f4f5f8}
+.bub time{display:block;font-size:9px;color:var(--dim);margin-top:5px}
 .msg.me{flex-direction:row-reverse}
-.msg.me .mav{background:linear-gradient(135deg,#3a2d15,#6b501a);color:#f0dfae}
-.msg.me .mb{background:linear-gradient(135deg,#0a59f7,#3d8bff);color:#fff;border-radius:14px 14px 4px 14px}
-.quickask{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 0}
-.qa{font-size:11.5px;color:#3d434e;background:#fff;border-radius:99px;padding:8px 14px;
-  cursor:pointer;box-shadow:0 0 0 .5px rgba(0,0,0,.06);transition:transform .16s}
-.qa:active{transform:scale(.95)}
+.msg.me .ma{background:#c9d6fb;color:var(--blue)}
+.msg.me .bub{background:var(--blue);color:#fff}
+.msg.me .bub time{color:rgba(255,255,255,.7)}
+.inputbar{display:flex;gap:8px;margin-top:10px}
+.inputbar input{flex:1;height:42px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 12px;outline:none;font-size:12px}
+.inputbar button{height:42px;padding:0 18px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.faq{padding:0 12px}
+.fq{border-bottom:1px solid var(--line2)}
+.fq:last-child{border:0}
+.fq-q{padding:12px 0;font-size:12px;font-weight:600;display:flex;justify-content:space-between;cursor:pointer}
+.fq-q span{color:var(--blue);font-size:14px;transition:.3s}
+.fq-a{max-height:0;overflow:hidden;transition:.3s;font-size:11px;color:var(--sub);line-height:1.8}
+.fq-a div{padding:0 0 12px}
+.fq.open .fq-a{max-height:160px}.fq.open .fq-q span{transform:rotate(45deg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.two button{padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:12px;color:var(--txt);cursor:pointer}
+.two button:active{transform:scale(.97)}
 
-/* 输入条 */
-.inputbar{position:fixed;left:0;right:0;bottom:0;z-index:90;
-  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-  background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border-top:.5px solid var(--line);display:none;gap:9px;align-items:center}
-.inputbar.show{display:flex}
-.inputbar input{flex:1;border:0;background:#f2f3f5;border-radius:99px;padding:11px 16px;
-  font-size:14px;font-family:inherit;outline:none;color:var(--txt)}
-.inputbar .send{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:grid;
-  place-items:center;background:linear-gradient(135deg,#2d3fd6,#8b3fd6);cursor:pointer}
-.inputbar .send svg{width:17px;height:17px;stroke:#fff;stroke-width:2;fill:none;
-  stroke-linecap:round;stroke-linejoin:round}
+/* 消息 */
+.mrow{display:flex;gap:11px;padding:13px 12px;border-bottom:1px solid var(--line2);align-items:center;cursor:pointer}
+.mrow:last-child{border:0}
+.mrow .mi{width:36px;height:36px;border-radius:10px;background:#f2f5fd;display:grid;place-items:center;font-size:15px;flex:none}
+.mrow .mt{flex:1;min-width:0}
+.mrow .mt h4{font-size:12px;font-weight:700;display:flex;justify-content:space-between;gap:6px}
+.mrow .mt h4 time{font-size:9px;color:var(--dim);font-weight:400}
+.mrow .mt p{font-size:10px;color:var(--sub);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unread{width:7px;height:7px;border-radius:50%;background:var(--red);flex:none}
 
-/* 空状态 & 提示 */
-.empty{text-align:center;padding:70px 30px}
-.empty .eic{width:64px;height:64px;margin:0 auto 16px;border-radius:20px;display:grid;
-  place-items:center;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.05)}
-.empty .eic svg{width:28px;height:28px;stroke:#c3c7ce;stroke-width:1.6;fill:none;
-  stroke-linecap:round;stroke-linejoin:round}
-.empty p{font-size:13.5px;color:var(--sub);line-height:1.7}
-.notice{margin:12px 16px 0;padding:12px 14px;border-radius:12px;font-size:11.5px;
-  line-height:1.65;background:#fff8e6;color:#8a6d1f;box-shadow:0 0 0 .5px rgba(184,145,47,.2)}
-.notice.blue{background:#eef3ff;color:#2b4a99;box-shadow:0 0 0 .5px rgba(10,89,247,.16)}
+/* 我的 */
+.prof{display:flex;align-items:center;gap:12px;padding:16px}
+.prof .pa{width:52px;height:52px;border-radius:14px;background:var(--blue-l);color:var(--blue);display:grid;place-items:center;font-size:18px;font-weight:800;flex:none}
+.prof h2{font-size:16px;font-weight:700}
+.prof h2 em{font-style:normal;font-size:10px;color:var(--orange);background:#fff4e6;padding:2px 7px;border-radius:5px;margin-left:7px;vertical-align:middle}
+.prof p{font-size:10px;color:var(--sub);margin-top:6px}
+.mat{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 6px;margin-top:10px;text-align:center}
+.mat>div{border-right:1px solid var(--line2);cursor:pointer}.mat>div:last-child{border:0}
+.mat .mv{font-size:16px;font-weight:700}.mat .ml{font-size:10px;color:var(--sub);margin-top:5px}
+.lst{padding:0 12px}
+.lr{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line2);cursor:pointer;font-size:12px}
+.lr:last-child{border:0}
+.lr .le{width:22px;text-align:center;color:var(--blue)}
+.lr .le svg{width:15px;height:15px;stroke:var(--blue);fill:none;stroke-width:1.6;vertical-align:middle}
+.lr .ln{flex:1;font-weight:600}.lr .ld{font-size:10px;color:var(--dim)}.lr .lar{color:var(--dim)}
+.dis{margin-top:14px;padding:11px 12px;background:#fff;border:1px dashed var(--line);border-radius:10px;font-size:10px;line-height:1.9;color:var(--sub)}
+.dis b{color:var(--txt)}
 
-/* 进度环 */
-.ringwrap{display:flex;align-items:center;gap:18px;margin:16px;padding:18px;background:#fff;
-  border-radius:16px;box-shadow:0 0 0 .5px rgba(0,0,0,.05)}
-.ring{width:74px;height:74px;flex:0 0 auto;position:relative}
-.ring svg{transform:rotate(-90deg)}
-.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;
-  font-weight:600;font-variant-numeric:tabular-nums}
-.ringwrap .rt b{font-size:14px;font-weight:600;display:block}
-.ringwrap .rt span{font-size:11.5px;color:var(--sub);display:block;margin-top:5px;line-height:1.6}
+/* ===== 充值 / 提现 两个独立界面 ===== */
+.overlay{position:absolute;inset:0;z-index:160;display:none;flex-direction:column;background:var(--bg);padding:0 0 100px}
+.overlay.on{display:flex}
+.ovhead{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:14px;background:#fff;border-bottom:1px solid var(--line)}
+.gback{border:0;background:transparent;color:var(--txt);font-size:14px;cursor:pointer;padding:4px 2px;width:52px;text-align:left}
+.ovhead .ot{flex:1;text-align:center;font-size:15px;font-weight:700}
+.ovhead .or{width:52px;text-align:right;font-size:11px;color:var(--sub)}
+.seg{display:flex;margin:12px 14px 0;background:#e9ecf1;border-radius:9px;padding:3px}
+.seg button{flex:1;height:34px;border:0;border-radius:7px;background:transparent;font-size:13px;color:var(--sub);cursor:pointer;font-weight:600}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(30,40,60,.08)}
+.wbody{flex:1;overflow-y:auto;padding:12px 14px 20px;scrollbar-width:none}
+.wbody::-webkit-scrollbar{display:none}
+.wpane{display:none}.wpane.on{display:block}
+.demo{padding:11px 12px;margin-bottom:12px;background:#fff8ec;border:1px solid #ffe6c2;border-radius:10px;font-size:10.5px;line-height:1.8;color:#9a7434}
+.demo b{color:#a97318}
+.bal{padding:16px;margin-bottom:12px;text-align:center}
+.bal .bl{font-size:11px;color:var(--sub)}
+.bal .bv{font-size:28px;font-weight:700;margin:8px 0 4px}
+.bal .bd{font-size:10px;color:var(--dim)}
+.wbox{padding:14px;margin-bottom:12px}
+.wbox h4{font-size:13px;font-weight:700;margin-bottom:3px}
+.wbox .wp{font-size:10.5px;color:var(--sub);line-height:1.7;margin-bottom:12px}
+.amts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.amt{padding:11px 4px;text-align:center;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer}
+.amt b{display:block;font-size:14px;font-weight:700}
+.amt span{display:block;font-size:9px;color:var(--dim);margin-top:3px}
+.amt.sel{border-color:var(--blue);background:var(--blue-l)}
+.amt.sel b{color:var(--blue)}
+.chans{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.chan{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer}
+.chan .ci{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:12px;color:#fff;flex:none}
+.c1{background:#28a86b}.c2{background:#2b7fe0}.c3{background:#e0903a}
+.chan .cn{flex:1;font-size:12px;font-weight:600}
+.chan .cs{font-size:10px;color:var(--dim)}
+.chan .radio{width:16px;height:16px;border:1.5px solid var(--line);border-radius:50%;flex:none;position:relative}
+.chan.sel{border-color:var(--blue);background:var(--blue-l)}
+.chan.sel .radio{border-color:var(--blue)}
+.chan.sel .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--blue)}
+  
 
-/* 按钮 */
-.btnrow{margin:16px}
-.btn{width:100%;border:0;border-radius:13px;padding:14px;font-size:14.5px;font-weight:600;
-  letter-spacing:.04em;cursor:pointer;font-family:inherit;transition:transform .16s}
-.btn:active{transform:scale(.98)}
-.btn.primary{color:#fff;background:linear-gradient(135deg,#0a59f7,#3d8bff);
-  box-shadow:0 8px 20px -8px rgba(10,89,247,.6)}
-.btn.gold{color:#241a04;background:linear-gradient(135deg,#f7ecd0,#d8b45e 52%,#b8912f);
-  box-shadow:0 8px 20px -8px rgba(184,145,47,.6)}
-.btn.ghost{background:#fff;color:var(--txt);box-shadow:0 0 0 .5px rgba(0,0,0,.08)}
-.btn.danger{background:#fff;color:var(--red);box-shadow:0 0 0 .5px rgba(229,68,60,.18)}
-/* 子页面补充 */
-.hd{margin:22px 20px 8px;font-size:12px;color:var(--sub);letter-spacing:.06em}
-.hd:first-child{margin-top:12px}
-.tip{margin:10px 20px 0;font-size:11.5px;color:var(--sub);line-height:1.7}
-.center{text-align:center}
-.pad{padding:0 16px}
-.badge{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:6px;
-  background:linear-gradient(135deg,#f7ecd0,#e3c06a);color:#6b5115;font-weight:600}
-.badge.gray{background:#eff0f2;color:#8a8f99;font-weight:500}
-.kv{display:flex;justify-content:space-between;gap:16px;padding:13px 16px;font-size:14px;
-  border-bottom:.5px solid var(--line)}
-.kv:last-child{border-bottom:0}
-.kv span{color:var(--sub);font-size:13px}
-.kv b{font-weight:500;text-align:right;word-break:break-all}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
-.chip{font-size:12.5px;padding:9px 13px;border-radius:11px;background:#fff;color:#3a3f47;
-  box-shadow:0 0 0 .5px rgba(0,0,0,.07);cursor:pointer;transition:transform .15s,background .2s}
-.chip:active{transform:scale(.96);background:#f7f8fa}
-.empty{text-align:center;padding:56px 24px;color:var(--sub);font-size:13px;line-height:1.8}
-.empty svg{width:52px;height:52px;stroke:#cfd3da;stroke-width:1.4;fill:none;margin-bottom:10px}
-.navlink{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;
-  font-size:14.5px;cursor:pointer;border-bottom:.5px solid var(--line)}
-.navlink:last-child{border-bottom:0}
-.navlink .lt{display:flex;align-items:center;gap:11px}
-.navlink .lt svg{width:19px;height:19px;stroke:var(--sub);stroke-width:1.7;fill:none}
-.navlink .ar{width:7px;height:7px;border-right:1.4px solid #c4c8d0;border-top:1.4px solid #c4c8d0;
-  transform:rotate(45deg);flex:0 0 auto}
-.gold-t{color:var(--gold)}
-.mono{font-variant-numeric:tabular-nums}
-.sw{position:relative;width:46px;height:27px;border-radius:14px;background:#e3e5e9;flex:0 0 auto;
-  transition:background .25s;cursor:pointer}
-.sw::after{content:"";position:absolute;top:2.5px;left:2.5px;width:22px;height:22px;border-radius:50%;
-  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.3,1.2,.4,1)}
-.sw.on{background:#1f9c4c}
-.sw.on::after{transform:translateX(19px)}
-.sw.goldsw.on{background:linear-gradient(135deg,#c9a44a,#b8912f)}
-.dot{width:7px;height:7px;border-radius:50%;background:#1f9c4c;flex:0 0 auto}
-.dot.off{background:#c4c8d0}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11px;color:var(--sub);margin-bottom:6px}
+.field .inp{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 12px;outline:none;font-size:13px;color:var(--txt)}
+.field .inp::placeholder{color:var(--dim)}
+.field .hint{font-size:10px;color:var(--dim);margin-top:6px;line-height:1.6}
+.wbtn{width:100%;height:44px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.wbtn:disabled{background:#b9c6ec;cursor:not-allowed}
+.wbtn.ghost{background:#fff;color:var(--blue);border:1px solid #d6e2ff;margin-top:9px}
+.wbtn.ghost:disabled{color:#a9b6d8;border-color:var(--line)}
+.stage{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff;display:none}
+.stage.on{display:block}
+.stage .sh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.stage .spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;flex:none}
+.stage .sp{font-size:10.5px;color:var(--sub);margin-top:7px;line-height:1.7}
+.wprog{height:5px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}
+.wprog i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s linear}
+.wtip{font-size:10px;color:var(--dim);margin-top:9px;line-height:1.7}
+.wlog{margin-top:12px;padding:0 12px}
+.wlog .lgh{font-size:10px;color:var(--dim);padding:9px 0;border-bottom:1px solid var(--line2)}
+.wlog .empty{padding:18px 0;text-align:center;font-size:10px;color:var(--dim)}
+.wlog .lg{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:10.5px}
+.wlog .lg span:last-child{color:var(--orange);white-space:nowrap}
 
-/* ============================================================
-   对齐层：适配 pages.js 实际输出的 DOM 结构
-   （.row-l / .row-r / .val / .ar / .ico / .kv>span+b）
-   ============================================================ */
+/* ===== 游戏内（普通） ===== */
+.game{position:absolute;inset:0;z-index:150;display:none;flex-direction:column;background:var(--bg);padding:0 0 100px}
+.game.on{display:flex}
+.gstat{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 6px;margin:12px 14px 0;text-align:center}
+.gstat>div{border-right:1px solid var(--line2)}.gstat>div:last-child{border:0}
+.gstat strong{display:block;font-size:18px;font-weight:700;color:var(--blue)}
+.gstat span{font-size:10px;color:var(--sub)}
+.ggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px;margin-top:16px}
+.gcell{aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;background:#fff;display:grid;place-items:center;cursor:pointer;font-size:24px;color:var(--blue);transition:.2s}
+.gcell .qm{font-size:16px;color:var(--dim);font-weight:700}
+.gcell .sym{display:none}
+.gcell.open{background:var(--blue-l);border-color:var(--blue);transform:scale(1.03)}
+.gcell.open .qm{display:none}.gcell.open .sym{display:block}
+.gcell.done{background:#eaf8f1;border-color:#bfe6d2;transform:scale(.95);cursor:default}
+.gtip{font-size:11px;color:var(--sub);text-align:center;line-height:1.8;margin-top:18px;padding:0 20px}
+.gbadge{margin:12px auto 0;font-size:10px;color:var(--sub);border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:18px;width:fit-content}
+.gwin{display:none;position:absolute;left:24px;right:24px;top:45%;transform:translateY(-50%);z-index:5;text-align:center;padding:24px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(30,40,60,.18)}
+.gwin.on{display:block}
+.gwin h4{font-size:16px;font-weight:700}.gwin p{font-size:11px;color:var(--sub);margin:9px 0 18px;line-height:1.7}
+.gwin button{border:0;padding:10px 26px;border-radius:9px;background:var(--blue);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
 
-/* 行：左右两段布局 */
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.row .row-l{display:flex;align-items:center;gap:11px;flex:1;min-width:0;
-  font-size:14.5px;letter-spacing:.01em}
-.row .row-l>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .row-r{display:flex;align-items:center;gap:8px;flex:0 0 auto;max-width:56%}
-.row .row-r .val{font-size:13.5px;color:var(--sub);text-align:right;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
-.row .row-r .val.gold-t{color:var(--gold);font-weight:500}
-.row .ico{width:26px;height:26px;flex:0 0 auto;display:grid;place-items:center}
-.row .ico svg{width:19px;height:19px;stroke:#5b6270;stroke-width:1.7;fill:none;
-  stroke-linecap:round;stroke-linejoin:round}
-.row[data-go]:active{background:rgba(0,0,0,.03)}
+/* ===== 底部液态玻璃（普通浅色） ===== */
+.tabbar{position:absolute;z-index:170;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));height:64px;display:flex;align-items:center}
+.tbg{position:absolute;inset:0;border-radius:18px;overflow:hidden;
+  background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(40,55,80,.14),inset 0 1px 0 #fff}
+.liquid{position:absolute;top:0;bottom:0;width:20%;left:0;pointer-events:none;transition:left .4s cubic-bezier(.34,1.4,.64,1);z-index:1}
+.liquid .pill{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:28px;height:3px;border-radius:3px;background:var(--blue)}
+.tab{position:relative;z-index:2;flex:1;height:100%;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--sub);cursor:pointer;transition:.3s}
+.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:.3s}
+.tab span{font-size:10px;font-weight:600}
+.tab.active{color:var(--blue)}
+.tab.active svg{transform:translateY(-3px)}
+.tab.active span{font-weight:700}
 
-/* 右箭头 */
-.row .ar{width:7px;height:7px;flex:0 0 auto;
-  border-right:1.4px solid #c3c7ce;border-top:1.4px solid #c3c7ce;transform:rotate(45deg)}
-.row:not([data-go]) .ar{display:none}
-.navlink .ar{width:7px;height:7px;border-right:1.4px solid #c4c8d0;
-  border-top:1.4px solid #c4c8d0;transform:rotate(45deg);flex:0 0 auto}
-.navlink[data-go]:active{background:rgba(0,0,0,.03)}
+.toast{position:absolute;z-index:320;top:16px;left:50%;transform:translate(-50%,-14px);opacity:0;pointer-events:none;
+  padding:10px 15px;border-radius:9px;font-size:11px;color:#fff;white-space:nowrap;background:rgba(35,40,50,.9);transition:.3s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sh.ok{border-color:#b7e4c7;background:#f2fbf5}
+.sh.ok span{color:#1f8a4c}
+.sh.fail{border-color:#f3d0b0;background:#fff8f2}
+.sh.fail span{color:#a97318}
 
-/* kv 结构：左标签灰、右值黑（覆盖上面的 flex 简版） */
-.kv{display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding:13px 16px;font-size:14px;position:relative;border-bottom:.5px solid var(--line)}
-.kv:last-child{border-bottom:0}
-.kv>span{color:#6b7280;font-size:13.5px;flex:0 0 auto}
-.kv>b{font-weight:400;text-align:right;word-break:break-all;
-  font-variant-numeric:tabular-nums;flex:1;min-width:0}
-.kv>b .gold-t,.kv>b.gold-t{font-weight:500}
+/* ===== 入场动画 ===== */
+@keyframes popIn{0%{opacity:0;transform:scale(.72) translateY(18px)}70%{transform:scale(1.06) translateY(0)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeZoom{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:scale(1)}}
+@keyframes shimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}
+.sp-logo{animation:popIn .65s cubic-bezier(.2,1.3,.4,1) both}
+.sp-title{animation:slideUp .5s .22s both}
+.sp-sub{animation:slideUp .5s .32s both}
+.sp-bar,.sp-tip{animation:slideUp .5s .42s both}
+.sp-foot{animation:slideUp .5s .55s both}
+.sp-logline{font-size:10px;color:var(--sub);line-height:1.9;text-align:left;animation:slideUp .3s both}
+.sp-logline b{color:var(--blue);font-weight:600;margin-left:4px}
+.page.active>*{animation:slideUp .45s cubic-bezier(.2,.8,.2,1) both}
+.page.active>*:nth-child(1){animation-delay:.02s}.page.active>*:nth-child(2){animation-delay:.07s}
+.page.active>*:nth-child(3){animation-delay:.12s}.page.active>*:nth-child(4){animation-delay:.17s}
+.page.active>*:nth-child(5){animation-delay:.22s}.page.active>*:nth-child(6){animation-delay:.27s}
+.page.active>*:nth-child(n+7){animation-delay:.32s}
+.act-img{animation:fadeZoom .7s .3s both}
+.act-hero{background:linear-gradient(110deg,rgba(255,255,255,.9),rgba(255,255,255,.55)),
+  linear-gradient(112deg,transparent 30%,rgba(59,108,246,.09) 50%,transparent 70%);background-size:260% 100%;animation:shimmer 7s linear infinite}
 
-/* 开关：pages.js 用 span.sw，需要 inline-block 才显示 */
-.sw{display:inline-block;vertical-align:middle}
-
-/* 空状态里的 svg 居中 */
-.empty svg{display:block;margin:0 auto 12px}
-
-/* ============================================================
-   视图切换（app.js 依赖）
-   ============================================================ */
-#views{position:relative;overflow-x:hidden}
-#views{height:100vh;height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.view{position:absolute;top:0;left:0;right:0;display:block;
-  padding-top:56px;padding-bottom:60px;min-height:100vh;
-  will-change:transform,opacity;background:var(--bg);
-  transition:transform .26s cubic-bezier(.22,.86,.24,1),opacity .26s ease}
-.view.in-right{transform:translateX(100%);opacity:.6}
-.view.in{transform:translateX(0);opacity:1}
-.view.out-left{transform:translateX(-22%);opacity:0;pointer-events:none}
-.view.out-right{transform:translateX(100%);opacity:0;pointer-events:none}
-
-/* ============================================================
-   更多菜单弹层
-   ============================================================ */
-.sheet{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.28);
-  display:flex;align-items:flex-end;animation:fadeIn .2s ease}
-.sheet-in{width:100%;background:#fff;border-radius:18px 18px 0 0;
-  padding:8px 0 calc(10px + env(safe-area-inset-bottom));
-  animation:sheetUp .28s cubic-bezier(.22,.86,.24,1);
-  box-shadow:0 -8px 30px rgba(0,0,0,.12)}
-.sheet-in .si-t{text-align:center;font-size:12px;color:#8a8f99;padding:10px 0 6px;
-  letter-spacing:.06em}
-.sheet-in .si{padding:15px 20px;font-size:15.5px;text-align:center;cursor:pointer;
-  position:relative;letter-spacing:.02em}
-.sheet-in .si+.si::before{content:"";position:absolute;top:0;left:20px;right:20px;
-  height:.5px;background:var(--line)}
-.sheet-in .si:active{background:#f7f8fa}
-.sheet-in .si.cancel{margin-top:8px;color:#8a8f99;
-  border-top:8px solid #f2f3f5;padding-top:16px}
-
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
-
-/* 输入框（子页面 kv 内嵌） */
-.inp{width:100%;border:0;background:transparent;font-size:14.5px;
-  font-family:inherit;color:var(--txt);text-align:right;outline:none;padding:0}
-.inp::placeholder{color:#b9bec7}
-
-/* 头像 / 二维码占位 */
-.pcard{display:flex;justify-content:center;padding:26px 0 8px}
-.pav{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
-  background:linear-gradient(140deg,#f7ecd0,#d8b45e 55%,#b8912f);
-  color:#3a2b08;font-size:30px;font-weight:600;
-  box-shadow:0 8px 22px -8px rgba(184,145,47,.65)}
-.qrbox{width:190px;height:190px;margin:26px auto 6px;border-radius:18px;
-  display:grid;place-items:center;background:#fff;
-  box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 10px 30px -16px rgba(0,0,0,.2)}
-.qrbox svg{width:130px;height:130px;stroke:#1c2026;stroke-width:1.3;fill:none}
-
-/* 安全等级条 */
-.gbars{display:flex;gap:4px;padding:4px 16px 14px}
-.gbars i{flex:1;height:5px;border-radius:3px;
-  background:linear-gradient(90deg,#f7ecd0,#d8b45e 60%,#b8912f)}
-
+/* ===== 活动区 ===== */
+.ticker{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ticker b{font-size:10px;color:#fff;background:var(--orange);padding:3px 7px;border-radius:5px;white-space:nowrap}
+.tk-wrap{flex:1;overflow:hidden;position:relative;height:18px}
+.tk-wrap span{position:absolute;white-space:nowrap;font-size:10.5px;color:var(--sub);line-height:18px;animation:tk 18s linear infinite}
+@keyframes tk{from{transform:translateX(100%)}to{transform:translateX(-115%)}}
+.act-hero{display:flex;gap:12px;padding:12px;align-items:center;cursor:pointer}
+.act-hero .ah-img{width:112px;height:88px;border-radius:9px;object-fit:cover;object-position:center 25%;flex:none}
+.act-hero .ah-txt{flex:1;min-width:0}
+.act-hero .ah-tag{display:inline-block;font-size:9px;color:#fff;background:var(--red);padding:2px 6px;border-radius:4px;margin-bottom:6px}
+.act-hero h4{font-size:14px;font-weight:700}
+.act-hero p{font-size:10.5px;color:var(--sub);line-height:1.7;margin-top:5px}
+.act-hero .ah-time{font-size:9.5px;color:var(--orange);margin-top:7px}
+.act-hero .ah-btn{display:inline-block;margin-top:9px;font-size:10px;color:#fff;background:var(--blue);padding:5px 12px;border-radius:6px}
+.act-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.act-card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.act-card:active{transform:scale(.97)}
+.act-card img{width:100%;height:112px;object-fit:cover;object-position:center 22%;display:block}
+.act-card .ac-body{padding:8px 9px 10px}
+.act-card .ac-tag{font-size:9px;color:var(--blue);display:block;margin-bottom:4px}
+.act-card h5{font-size:11px;font-weight:700;line-height:1.4}
+.act-card p{font-size:9.5px;color:var(--sub);line-height:1.6;margin-top:4px}
+.act-list{padding:0 12px}
+.act-row{display:flex;align-items:flex-start;gap:9px;padding:11px 0;border-bottom:1px solid var(--line2)}
+.act-row:last-child{border:0}
+.act-row .ar-ico{width:28px;height:28px;border-radius:8px;background:#fff4e6;color:var(--orange);display:grid;place-items:center;font-size:13px;flex:none}
+.act-row .ar-txt{flex:1;min-width:0}
+.act-row h5{font-size:11.5px;font-weight:700}
+.act-row p{font-size:10px;color:var(--sub);line-height:1.7;margin-top:4px}
+.act-row .ar-time{font-size:9.5px;color:var(--dim);white-space:nowrap;margin-top:2px}
+.act-strip{margin:0 0 12px;padding:10px 12px;background:#eaf0ff;border:1px solid #d6e2ff;border-radius:9px;font-size:10.5px;line-height:1.8;color:#3c5bb5}
+.act-strip b{color:var(--blue)}
+.svc-avt{width:44px;height:44px;border-radius:11px;object-fit:cover;object-position:center 22%;flex:none}
+.host-row{display:flex;gap:10px;padding:0 12px 12px;align-items:center}
+.host-row img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:center 22%;border:2px solid #fff;box-shadow:0 1px 5px rgba(30,40,60,.12)}
+.host-row .hr-txt{flex:1;font-size:10.5px;color:var(--sub);line-height:1.7}
+.host-row .hr-txt b{color:var(--txt)}
 </style>
 </head>
 <body>
+<div class="phone">
 
-<div class="navbar" id="navbar">
-  <div class="back" id="btnBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
-  <div class="title" id="navTitle">华为账号</div>
-  <div class="more" id="btnMore"><i></i></div>
+  <!-- 开屏 -->
+  <div class="splash" id="splash">
+    <div class="sp-logo">枫</div>
+    <div class="sp-spin"></div>
+    <div class="sp-title">枫叶国际</div>
+    <div class="sp-sub">PG 电子 · 休闲游戏平台</div>
+    <div class="sp-bar"><i id="spBar"></i></div>
+    <div class="sp-tip">加载进度 <b id="spPct" style="color:var(--blue)">0%</b>　·　正在加载游戏资源…</div>
+    <div id="spLog" style="width:200px;margin-top:12px;min-height:76px"></div>
+    <div class="sp-foot">· 休闲小游戏<br>充值 / 提现未接入服务器异常</div>
+  </div>
+
+  <main class="pages">
+
+    <!-- 首页 -->
+    <section class="page active" id="page-home">
+      <div class="head">
+        <div class="logo">枫</div>
+        <div class="h-txt"><h1>枫叶国际</h1><p>PG 电子 · 休闲小游戏</p></div>
+        <span class="h-new">新用户</span>
+        <div class="h-ico" onclick="toast('暂无新通知')"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i class="dot"></i></div>
+        <div class="avt" onclick="go('mine')">新</div>
+      </div>
+
+      
+
+      <!-- 资金卡：充值 / 提现 首页直达 -->
+      <div class="card fund">
+        <div class="f-top"><span class="f-lbl">账户余额</span><span class="f-tag">新手账号</span></div>
+        <div class="f-num">0.00<small>元</small></div>
+        <div class="f-sub">今日充值 0.00　·　今日提现 0.00　·　暂无交易记录</div>
+        <div class="f-btns">
+          <button class="f-btn pri" onclick="openWallet('充值')">充值</button>
+          <button class="f-btn sec" onclick="openWallet('提现')">提现</button>
+        </div>
+      </div>
+
+      <div class="notice"><b>公告</b><span>平台内均为休闲小游戏；充值与提现页面为界面，服务器异常</span></div>
+
+      <div class="ticker"><b>活动</b><div class="tk-wrap"><span>新人闯关季进行中，完成第一局领新手礼包　｜　周末连登 3 天送限定头像框　｜　「节奏星球」限时关卡开放至 12 月 18 日　｜　本周闯关排行榜冲榜得纪念徽章　｜　健康娱乐，合理安排游戏时间</span></div></div>
+
+      <div class="sec"><h3>限时活动</h3><small>全部活动 ›</small></div>
+
+      <div class="card act-hero" onclick="toast('新人闯关季 · 活动详情（）')">
+        <img class="ah-img act-img" src="__IMG_WIDE1__" alt="活动形象照">
+        <div class="ah-txt">
+          <span class="ah-tag">进行中</span>
+          <h4>新人闯关季 · 第一局有礼</h4>
+          <p>新注册用户完成任意一局休闲关卡，即可在「奖励中心」领取新手礼包：体力 +2、星星 +20、限定头像框 1 款。</p>
+          <div class="ah-time">活动时间：12.01 - 12.31　·　限新用户参与 1 次</div>
+          <span class="ah-btn">查看活动详情 ›</span>
+        </div>
+      </div>
+
+      <div class="act-grid">
+        <div class="act-card" onclick="toast('周末连登 · 活动详情（）')">
+          <img class="act-img" src="__IMG_PORTRAIT1__" alt="活动形象照">
+          <div class="ac-body"><span class="ac-tag">周末活动</span><h5>连登 3 天<br>领限定头像框</h5><p>每周五至周日连续登录，第 3 天发放装扮奖励。</p></div>
+        </div>
+        <div class="act-card" onclick="toast('限时关卡 · 活动详情（）')">
+          <img class="act-img" src="__IMG_PORTRAIT2__" alt="活动形象照">
+          <div class="ac-body"><span class="ac-tag">限时关卡</span><h5>节奏星球<br>极光节拍篇</h5><p>12.11 - 12.18 开放，通关可收集活动纪念徽章。</p></div>
+        </div>
+        <div class="act-card" onclick="toast('冲榜活动 · 活动详情（）')">
+          <img class="act-img" src="__IMG_WIDE2__" alt="活动形象照">
+          <div class="ac-body"><span class="ac-tag">排行榜</span><h5>本周闯关<br>冲榜有礼</h5><p>周榜前 100 名获得「闯关达人」纪念徽章。</p></div>
+        </div>
+      </div>
+
+      <div class="sec"><h3>活动公告</h3><small>规则说明 ›</small></div>
+      <div class="card act-list" id="actList">
+        <div class="act-row"><div class="ar-ico">🎁</div><div class="ar-txt"><h5>新人礼包领取说明</h5><p>完成第一局后自动解锁，奖励仅含游戏内星星与装扮，不涉及任何资金；每位新账号限领 1 次。</p></div><div class="ar-time">12.01 起</div></div>
+        <div class="act-row"><div class="ar-ico">📅</div><div class="ar-txt"><h5>周末连登活动时间</h5><p>每周五 00:00 至周日 23:59 计为 1 期，活动期间连续登录 3 天即可领取，中断需重新计算。</p></div><div class="ar-time">每周</div></div>
+        <div class="act-row"><div class="ar-ico">🏆</div><div class="ar-txt"><h5>本周闯关排行榜结算</h5><p>每周日 22:00 结算，按当周通关三星数与连胜场次排名，前 100 名发放纪念徽章。</p></div><div class="ar-time">周日</div></div>
+        <div class="act-row"><div class="ar-ico">🍁</div><div class="ar-txt"><h5>健康娱乐提醒</h5><p>平台内均为休闲闯关小游戏，无下注、无兑换、无现金交易。请合理安排游戏时间，注意休息。</p></div><div class="ar-time">长期</div></div>
+      </div>
+
+      <div class="sec"><h3>活动形象</h3><small>本期活动专员 ›</small></div>
+      <div class="card" style="padding:12px 0 0">
+        <div class="host-row">
+          <img class="act-img" src="__IMG_PORTRAIT1__" alt="活动专员">
+          <img class="act-img" src="__IMG_PORTRAIT2__" alt="活动专员">
+          <img class="act-img" src="__IMG_WIDE2__" alt="活动专员">
+          <div class="hr-txt"><b>本期活动专员</b><br>活动规则、礼包领取、关卡玩法都可以咨询「我的客服」，7×24 小时在线。</div>
+        </div>
+      </div>
+
+      <div class="sec"><h3>全部功能</h3><small>共 10 项 ›</small></div>
+      <div class="card grid10" id="funcs"></div>
+
+      <div class="sec"><h3>游戏大厅</h3><small>点开就能玩 ›</small></div>
+      <div class="games" id="games"></div>
+
+      <div class="sec"><h3>新手任务</h3><small>完成 <b>0/3</b></small></div>
+      <div class="card rows" id="tasks"></div>
+
+      <div class="sec"><h3>最近动态</h3><small>数据</small></div>
+      <div class="card rows" id="feed"></div>
+
+      <div class="dis"><b>说明</b><br>枫叶国际 · PG 电子为休闲小游戏平台外壳，内部是可正常进入游玩的休闲闯关小游戏。平台内无下注、无兑换、无现金交易；充值与提现界面均为占位，未接入任何支付与结算通道。</div>
+    </section>
+
+    <!-- 游戏大厅 -->
+    <section class="page" id="page-cat">
+      <div class="phead"><h1>游戏大厅</h1><p>枫叶国际 · PG 电子 · 休闲小游戏合集</p></div>
+      <div class="tags" id="tags"></div>
+      <div class="cgrid" id="cgrid"></div>
+      <div class="sec"><h3>热门榜单</h3><small>实时更新</small></div>
+      <div class="card rows" id="hotlist"></div>
+    </section>
+
+    <!-- 我的客服 -->
+    <section class="page" id="page-service">
+      <div class="phead"><h1>我的客服</h1><p>有问题随时找我们 · 7×24 在线</p></div>
+      <div class="card svc"><img class="svc-avt act-img" src="__IMG_PORTRAIT2__" alt="客服形象"><div><h3>客服 · 枫妹</h3><p><i class="on"></i>在线中 · 平均 30 秒回复</p></div><button onclick="toast('正在转接人工客服…')">转人工</button></div>
+      <div class="act-strip" style="margin:12px 0 0"><b>活动咨询</b>　新人闯关季、周末连登、限时关卡规则都可以在这里问；活动奖励仅含游戏内星星与装扮，不涉及资金。</div>
+      <div class="chips" id="chips"></div>
+      <div class="sec"><h3>对话窗口</h3><small>可发消息</small></div>
+      <div class="card chat" id="chat"></div>
+      <div class="inputbar"><input id="chatInput" placeholder="输入你的问题…" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">发送</button></div>
+      <div class="sec"><h3>常见问题</h3><small>点击展开 ›</small></div>
+      <div class="card faq" id="faq"></div>
+      <div class="two"><button onclick="toast('客服热线 400-800-1234')">电话客服</button><button onclick="toast('工单已创建（）')">提交工单</button></div>
+    </section>
+
+    <!-- 消息 -->
+    <section class="page" id="page-msg">
+      <div class="phead"><h1>消息中心</h1><p>新用户 · 暂无未读消息</p></div>
+      <div class="sec"><h3>系统消息</h3><small>全部 ›</small></div>
+      <div class="card" id="msgList"></div>
+    </section>
+
+    <!-- 我的 -->
+    <section class="page" id="page-mine">
+      <div class="phead"><h1>我的</h1><p>枫叶国际 · PG 电子</p></div>
+      <div class="card prof"><div class="pa">新</div><div><h2>新用户<em>新手</em></h2><p>ID FY-新注册　·　今天加入　·　等级 Lv.1</p></div></div>
+      <div class="card mat">
+        <div onclick="toast('待领奖励（）')"><div class="mv">0</div><div class="ml">待领奖励</div></div>
+        <div onclick="toast('今日对局（）')"><div class="mv">0</div><div class="ml">今日对局</div></div>
+        <div onclick="toast('通关数（）')"><div class="mv">0</div><div class="ml">通关数</div></div>
+        <div onclick="toast('我的收藏（）')"><div class="mv">0</div><div class="ml">我的收藏</div></div>
+      </div>
+      <div class="sec"><h3>账户与服务</h3><small>充值 / 提现在这里也能进 ›</small></div>
+      <div class="card lst" id="mineList"></div>
+      <div class="two" style="margin-top:12px"><button onclick="replaySplash()">重播启动动画</button><button onclick="toast('通用设置（）')">通用设置</button></div>
+      <div class="dis"><b></b>　本原型为界面，页面数字均为占位数据，不涉及真实账户、支付或结算。</div>
+    </section>
+  </main>
+
+  <div class="page-fade"></div>
+
+  <!-- 充值 / 提现：两个独立界面 -->
+  <div class="overlay" id="wallet">
+    <div class="ovhead"><button class="gback" onclick="closeWallet()">‹ 返回</button><div class="ot" id="wTitle">充值</div><div class="or"></div></div>
+    <div class="seg"><button id="segR" class="on" onclick="switchWallet('充值')">充值</button><button id="segW" onclick="switchWallet('提现')">提现</button></div>
+    <div class="wbody" id="wBody">
+
+      <!-- 充值界面 -->
+      <div class="wpane on" id="paneR">
+        <div class="act-strip"><b>活动文字</b>　新人闯关季进行中：完成第一局领新手礼包（体力 +2、星星 +20、限定头像框）。本页充值通道为占位，未接入支付。</div>
+        <div class="demo"><b>环境</b><br>本界面仅展示页面结构，服务器异常。确认后不会扣款、不会生成真实订单，也不产生资金往来。</div>
+        <div class="card bal"><div class="bl">当前余额（）</div><div class="bv">0.00</div><div class="bd">新手账号 · 暂无交易记录</div></div>
+        <div class="card wbox">
+          <h4>选择充值金额</h4><div class="wp">以下面额均为占位数据</div>
+          <div class="amts" id="amts"></div>
+          <h4>选择支付方式</h4><div class="wp">通道均为，未实际接入</div>
+          <div class="chans" id="chans"></div>
+          <button class="wbtn" id="btnR" onclick="submitWallet('充值')">确认充值</button>
+          <button class="wbtn ghost" onclick="toast('充值记录（）：暂无记录')">查看充值记录</button>
+          <div class="stage" id="stageR">
+            <div class="sh"><i class="spin"></i><span id="stageRt">充值处理中…</span></div>
+            <div class="sp" id="stageRp">服务器异常，请稍候…</div>
+            <div class="wprog"><i id="progR"></i></div>
+            <div class="wtip">服务器异常：提交后会走完处理流程并明确返回“未完成”，不会扣款、不会生成订单。接入正式支付后即可完成充值。</div>
+          </div>
+        </div>
+        <div class="card wlog" id="logR"><div class="lgh">充值记录</div><div class="empty">暂无记录</div></div>
+      </div>
+
+      <!-- 提现界面 -->
+      <div class="wpane" id="paneW">
+        <div class="act-strip"><b>活动文字</b>　本周闯关排行榜周日 22:00 结算，前 100 名得纪念徽章；活动奖励仅含游戏内装扮，不涉及资金。本页结算通道为占位。</div>
+        <div class="demo"><b>环境</b><br>本界面仅展示页面结构，未接入结算通道。可提金额为 0.00，确认后不会生成提现单，也不存在到账流程。</div>
+        <div class="card bal"><div class="bl">可提金额（）</div><div class="bv">0.00</div><div class="bd">账户余额 0.00　·　今日提现次数 0/3</div></div>
+        <div class="card wbox">
+          <h4>提现信息</h4><div class="wp">请填写提现金额与到账账户（均为）</div>
+          <div class="field"><label>提现金额</label><input class="inp" id="wAmount" type="number" placeholder="0.00"><div class="hint">当前可提 0.00　·　<span style="color:var(--blue)" onclick="document.getElementById('wAmount').value='0.00'">全部提现</span></div></div>
+          <div class="field"><label>到账账户</label><input class="inp" id="wAccount" placeholder="请输入到账账户"><div class="hint">未绑定账户　·　<span style="color:var(--blue)" onclick="toast('绑定账户（）')">去绑定</span></div></div>
+          <div class="field"><label>资金密码</label><input class="inp" id="wPwd" type="password" placeholder="请设置 / 输入资金密码"><div class="hint">页面，无需真实密码</div></div>
+          <button class="wbtn" id="btnW" onclick="submitWallet('提现')">申请提现</button>
+          <button class="wbtn ghost" onclick="toast('提现记录（）：暂无记录')">查看提现记录</button>
+          <div class="stage" id="stageW">
+            <div class="sh"><i class="spin"></i><span id="stageWt">提现处理中…</span></div>
+            <div class="sp" id="stageWp">正在校验账户与结算通道，请稍候…</div>
+            <div class="wprog"><i id="progW"></i></div>
+            <div class="wtip">环境未接入结算通道：提交后会走完处理流程并明确返回“未完成”，可提金额 0.00，不生成提现单。开通结算后即可正常提现。</div>
+          </div>
+        </div>
+        <div class="card wlog" id="logW"><div class="lgh">提现记录</div><div class="empty">暂无记录</div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 游戏内 -->
+  <div class="game" id="game">
+    <div class="ovhead"><button class="gback" onclick="closeGame()">‹ 返回</button><div class="ot" id="gName">星消奇遇</div><div class="or" onclick="resetGame()">重玩</div></div>
+    <div class="card gstat"><div><strong id="gScore">0</strong><span>得分</span></div><div><strong id="gSteps">0</strong><span>翻牌次数</span></div><div><strong id="gPairs">0/6</strong><span>已配对</span></div></div>
+    <div class="ggrid" id="gGrid"></div>
+    <div class="gtip">翻开两张相同图案即可配对<br>全部配对完成就通关，慢慢玩不着急</div>
+    <div class="gbadge">休闲小游戏 · 无下注 · 无兑换 · 无现金交易</div>
+    <div class="gwin" id="gWin"><h4>🎉 通关啦！</h4><p>6 对全部配对成功<br>休闲闯关不设任何奖励兑换</p><button onclick="resetGame()">再玩一次</button></div>
+  </div>
+
+  <nav class="tabbar">
+    <div class="tbg"></div>
+    <div class="liquid" id="liquid"><span class="pill"></span></div>
+    <button class="tab active" data-p="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></button>
+    <button class="tab" data-p="cat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>游戏</span></button>
+    <button class="tab" data-p="service"><svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2" y="12.5" width="4" height="6.5" rx="2"/><rect x="18" y="12.5" width="4" height="6.5" rx="2"/><path d="M20 19a4 4 0 0 1-4 3h-3"/></svg><span>客服</span></button>
+    <button class="tab" data-p="msg"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span>消息</span></button>
+    <button class="tab" data-p="mine"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>我的</span></button>
+  </nav>
+  <div class="toast" id="toast"></div>
 </div>
 
-<!-- 视图容器：每个页面一个 view，由下方脚本控制显隐 -->
-<div id="views"></div>
-
-<div class="inputbar" id="inputbar">
-  <input id="chatInput" placeholder="给 小艺 发消息…" autocomplete="off">
-  <div class="send" id="btnSend"><svg viewBox="0 0 24 24"><path d="M4 12l16-7-6 16-2.2-6.2L4 12z"/></svg></div>
-</div>
-
-<!-- ===== 内联 JS 第一部分：页面数据（原 pages.js），必须先于第二部分 ===== -->
 <script>
-/* ============================================================
-   pages.js —— 所有页面内容（纯数据 + 模板函数）
-   隐私说明：所有个人数据均已脱敏，不含任何真实信息
-   ============================================================ */
+/* ===== SVG 线性图标（普通） ===== */
 
-/* 通用小图标（线性 SVG，stroke 由 CSS 控制） */
-var IC = {
-  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-3.6 3.8-5.6 7.5-5.6s6.9 2 7.5 5.6"/></svg>',
-  shield:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
-  cloud:'<svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.4-1.6A4.2 4.2 0 0117 18H7z"/></svg>',
-  petal:'<svg viewBox="0 0 24 24"><path d="M12 3c2 3.2 2 6.4 0 9-2-2.6-2-5.8 0-9z"/><path d="M21 12c-3.2 2-6.4 2-9 0 2.6-2 5.8-2 9 0z"/><path d="M12 21c-2-3.2-2-6.4 0-9 2 2.6 2 5.8 0 9z"/><path d="M3 12c3.2-2 6.4-2 9 0-2.6 2-5.8 2-9 0z"/></svg>',
-  ai:'<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/><path d="M12 3v4"/><path d="M9.5 16.5h5"/></svg>',
-  card:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10.5h18"/></svg>',
-  phone:'<svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>',
-  gift:'<svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="12" rx="2.4"/><path d="M3.5 12.5h17M12 8.5v12"/><path d="M12 8.5C10 8.5 7.6 7.8 7.6 5.8A2 2 0 0112 5.6a2 2 0 014.4.2c0 2-2.4 2.7-4.4 2.7z"/></svg>',
-  headset:'<svg viewBox="0 0 24 24"><path d="M4.5 14v-2a7.5 7.5 0 0115 0v2"/><rect x="3" y="13.5" width="4" height="6" rx="2"/><rect x="17" y="13.5" width="4" height="6" rx="2"/><path d="M19 19.5c0 1.5-1.8 2.4-4 2.4"/></svg>',
-  lock:'<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.6"/><path d="M8.4 10.5V8a3.6 3.6 0 017.2 0v2.5"/></svg>',
-  key:'<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><path d="M11 11l8 8M16 16l2-2M18.5 18.5l2-2"/></svg>',
-  device:'<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="13" height="10" rx="1.8"/><rect x="15.5" y="9" width="6" height="10" rx="1.6"/><path d="M6 18h6"/></svg>',
-  locate:'<svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="2.6"/><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 10-13 0C5.5 15 12 21 12 21z"/></svg>',
-  order:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2v-17z"/><path d="M9 8h6M9 12h6"/></svg>',
-  star:'<svg viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9L12 3.5z"/></svg>',
-  bill:'<svg viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="18" rx="2.2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
-  info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg>',
-  game:'<svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="4"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18.3" cy="13" r="1"/></svg>',
-  music:'<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="16.6" cy="16" r="2.6"/></svg>',
-  video:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 11l6-3.2v8.4l-6-3.2z"/></svg>',
-  theme:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg>',
-  exit:'<svg viewBox="0 0 24 24"><path d="M14.5 8V5.5H5.5v13h9V16"/><path d="M10 12h10M17 9l3 3-3 3"/></svg>',
-  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.5V12l3.2 2"/></svg>',
-  qr:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.4"/><path d="M14 14h3v3h-3zM20.5 14v6.5H17"/></svg>'
-};
 
-/* 便捷构造函数 */
-function row(icon, name, value, go, extra){
-  return '<div class="row" ' + (go ? 'data-go="' + go + '"' : '') + '>'
-    + '<div class="row-l">' + (icon ? '<span class="ico">' + icon + '</span>' : '') + '<span>' + name + '</span></div>'
-    + '<div class="row-r">' + (value ? '<span class="val">' + value + '</span>' : '')
-    + (extra || '') + '<span class="ar"></span></div></div>';
-}
-function group(inner){ return '<div class="group">' + inner + '</div>'; }
-function head(t){ return '<div class="hd">' + t + '</div>'; }
-function nav(icon, name, go){
-  return '<div class="navlink" ' + (go ? 'data-go="' + go + '"' : '') + '>'
-    + '<div class="lt">' + (icon || '') + '<span>' + name + '</span></div><span class="ar"></span></div>';
-}
-function tip(t){ return '<div class="tip">' + t + '</div>'; }
-function btn(txt, cls, go, id){
-  return '<div class="btnrow"><button class="btn ' + (cls || 'primary') + '"'
-    + (go ? ' data-go="' + go + '"' : '') + (id ? ' id="' + id + '"' : '') + '>' + txt + '</button></div>';
-}
-function kv(k, v){ return '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>'; }
-function swith(on, gold){
-  return '<span class="sw' + (on ? ' on' : '') + (gold ? ' goldsw' : '') + '"></span>';
-}
-
-/* ============================================================
-   页面注册表：id -> {title, render()}
-   ============================================================ */
-var PAGES = {};
-
-/* ---------------- 首页 ---------------- */
-PAGES.home = {
-  title: '华为账号',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="hero"><div class="vipcard">'
-    +   '<div class="spark"><i style="left:12%;top:22%"></i><i style="left:38%;top:70%"></i><i style="left:64%;top:34%"></i><i style="left:82%;top:64%"></i><i style="left:52%;top:14%"></i></div>'
-    +   '<div class="vip-top">'
-    +     '<div class="avatar"><span>枫</span><em class="crown">♛</em></div>'
-    +     '<div class="vinfo"><div class="vname">枫叶</div>'
-    +       '<div class="vsub"><span class="badge">SUPREME</span><span class="vlevel">至尊会员 · Lv.9</span></div></div>'
-    +   '</div>'
-    +   '<div class="vip-stats">'
-    +     '<div><b class="gold-t mono" data-count="98600">0</b><span>成长值</span></div>'
-    +     '<div><b class="gold-t mono" data-count="12480">0</b><span>至尊积分</span></div>'
-    +     '<div><b class="gold-t mono">6</b><span>服务年限</span></div>'
-    +   '</div>'
-    +   '<div class="vip-barwrap"><div class="vip-bar"><i style="width:82%"></i></div>'
-    +     '<div class="vip-bartxt"><span>距「荣耀之巅」还需 2,140 成长值</span><span class="gold-t">82%</span></div></div>'
-    +   '<div class="vip-actions"><div class="vbtn" data-go="ai">✦ 唤醒小艺</div><div class="vbtn" data-go="benefits">全部权益</div></div>'
-    + '</div></div>'
-
-    + '<div class="quick">'
-    +   '<div class="qi" data-go="ai"><span class="qic gold">' + IC.ai + '</span><span>AI 服务</span></div>'
-    +   '<div class="qi" data-go="petal"><span class="qic">' + IC.petal + '</span><span>Petal One</span></div>'
-    +   '<div class="qi" data-go="cloud"><span class="qic">' + IC.cloud + '</span><span>云空间</span></div>'
-    +   '<div class="qi" data-go="security"><span class="qic">' + IC.shield + '</span><span>账号安全</span></div>'
-    +   '<div class="qi" data-go="wallet"><span class="qic">' + IC.card + '</span><span>钱包</span></div>'
-    +   '<div class="qi" data-go="devices"><span class="qic">' + IC.device + '</span><span>我的设备</span></div>'
-    +   '<div class="qi" data-go="orders"><span class="qic">' + IC.order + '</span><span>我的订单</span></div>'
-    +   '<div class="qi" data-go="help"><span class="qic">' + IC.headset + '</span><span>客服帮助</span></div>'
-    + '</div>'
-
-    + head('会员与服务')
-    + group(
-        '<div class="petalbar" data-go="petal"><span class="plogo">' + IC.petal + '</span>'
-        + '<div class="ptxt"><b>Petal One · 至尊版</b><span>审核中 · 享 7 项会员服务</span></div>'
-        + '<span class="ar"></span></div>'
-        + row(IC.gift, '会员权益中心', '7 项权益', 'benefits')
-        + row(IC.star, '成长值明细', 'Lv.9', 'growth')
-        + row(IC.card, '优惠券与礼包', '<span class="val gold-t">3 张可用</span>', 'coupons')
-      )
-
-    + head('账号')
-    + group(
-        row(IC.user, '个人信息', '枫叶', 'profile')
-        + row(IC.shield, '账号安全', '', 'security')
-        + row(IC.phone, '手机号', '188 **** 2601', 'phone')
-        + row(IC.key, '华为号', 'hid_*****', 'hwid')
-      )
-
-    + head('云空间与设备')
-    + group(
-        row(IC.cloud, '云空间', '7.3 GB / 55 GB', 'cloud')
-        + row(IC.device, '我的设备', '2 台', 'devices')
-        + row(IC.locate, '查找设备', '', 'finddevice')
-      )
-
-    + head('支付与订单')
-    + group(
-        row(IC.card, '华为钱包', '', 'wallet')
-        + row(IC.bill, '账单与发票', '', 'bills')
-        + row(IC.order, '我的订单', '3 个进行中', 'orders')
-      )
-
-    + head('更多')
-    + group(
-        row(IC.headset, '客服与帮助', '', 'help')
-        + row(IC.info, '关于与隐私', 'v6.26.3', 'about')
-      )
-
-    + btn('退出账号', 'danger', 'logout')
-    + tip('本页面为演示界面，所有账号信息均已脱敏处理，不包含任何真实个人数据。')
-    + '</div>';
-  }
-};
-
-/* ---------------- AI 服务（小艺） ---------------- */
-PAGES.ai = {
-  title: '小艺 · AI 服务',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="aihead"><div class="orb"></div>'
-    +   '<div><b>小艺 AI 助手</b><span>至尊会员专享 · 深度推理引擎</span></div>'
-    +   '<span class="badge">SUPREME</span></div>'
-    + '<div class="chat" id="chat">'
-    +   '<div class="msg bot">你好，枫叶。我是小艺，你的至尊专属 AI 助手。<br>我可以帮你处理账号事务、分析文件、规划行程，或者随便聊聊。</div>'
-    + '</div>'
-    + '<div class="chips" id="chips">'
-    +   '<div class="chip" data-ask="帮我查一下这个月的账单">本月账单</div>'
-    +   '<div class="chip" data-ask="我的云空间还剩多少">云空间余量</div>'
-    +   '<div class="chip" data-ask="总结一下我最近的订单">订单总结</div>'
-    +   '<div class="chip" data-ask="有什么至尊会员专属权益">会员权益</div>'
-    +   '<div class="chip" data-ask="帮我写一段文案">AI 写作</div>'
-    + '</div>'
-    + head('AI 能力中心')
-    + group(
-        row(IC.ai, 'AI 对话', '深度推理', 'ai_chat')
-        + row(IC.video, 'AI 图像生成', '至尊专享', 'ai_img')
-        + row(IC.bill, 'AI 文档总结', '', 'ai_doc')
-        + row(IC.music, 'AI 语音助手', '已开启', 'ai_voice')
-        + row(IC.theme, 'AI 主题生成', '', 'ai_theme')
-      )
-    + head('使用情况')
-    + group(kv('本月调用次数', '1,284 / 无限') + kv('响应优先级', '<span class="gold-t">最高（专属通道）</span>') + kv('可用模型', '小艺 Pro / 小艺 Vision'))
-    + btn('清空对话', 'ghost', '', 'clearChat')
-    + tip('演示对话，AI 回复为本地模拟生成，不会上传任何数据。')
-    + '</div>';
-  }
-};
   
-
-PAGES.ai_chat = {
-  title: 'AI 对话',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="chatbox chat">'
-    +   '<div class="msg ai"><div class="mav">AI</div><div class="mb">你好，枫叶。我是小艺，你的至尊专属 AI 助手。<br>有什么可以帮你的吗？</div></div>'
-    + '</div>'
-    + head('模型选择')
-    + group(
-        row(IC.ai, '小艺 Pro', '<span class="gold-t">已选</span>')
-        + row(IC.ai, '小艺 Vision', '图像理解')
-        + row(IC.ai, '小艺 Turbo', '极速响应')
-      )
-    + head('对话设置')
-    + group(
-        '<div class="row"><div class="row-l"><span>连续对话</span></div><div class="row-r">' + swith(true, true) + '</div></div>'
-        + '<div class="row"><div class="row-l"><span>深度思考模式</span></div><div class="row-r">' + swith(true, true) + '</div></div>'
-        + '<div class="row"><div class="row-l"><span>语音播报</span></div><div class="row-r">' + swith(false, true) + '</div></div>'
-      )
-    + group(kv('上下文长度', '128K tokens') + kv('记忆功能', '开启（本地加密）'))
-    + btn('新建对话', 'gold', 'ai')
-    + '</div>';
-  }
+const I={
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ play:'<polygon points="8,5 19,12 8,19"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ brain:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8h8M8 16h8"/>',
+ music:'<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ cup:'<path d="M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 15v4M8 21h8"/>',
+ gift:'<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18M12 8v13M12 8S8 3 6 5s3 3 6 3zM12 8s4-5 6-3-3 3-6 3z"/>',
+ head:'<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2" y="12.5" width="4" height="6.5" rx="2"/><rect x="18" y="12.5" width="4" height="6.5" rx="2"/><path d="M20 19a4 4 0 0 1-4 3h-3"/>',
+ star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ wallet:'<rect x="3" y="6" width="18" height="14" rx="1"/><path d="M3 10h18M16 15h2"/>',
+ bank:'<path d="m3 9 9-6 9 6M4 10v9M20 10v9M8 19v-6M12 19v-6M16 19v-6M2 21h20"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ shield:'<path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7M12 17h.01"/>',
+ doc:'<path d="M6 2h8l4 4v16H6zM14 2v5h4M9 12h6M9 16h6"/>',
+ lock:'<rect x="4" y="10" width="16" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ crown:'<path d="m3 7 4 4 5-7 5 7 4-4-2 12H5z"/>'
 };
+const svg=k=>`<svg viewBox="0 0 24 24">${I[k]||I.grid}</svg>`;
 
-PAGES.ai_img = {
-  title: 'AI 图像生成',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="aibox"><div class="aibox-ico">' + IC.video + '</div>'
-    +   '<b>描述你想要的画面</b><p>支持中文描述，至尊会员每日 200 次高清生成额度</p></div>'
-    + head('风格预设')
-    + group(row(IC.theme, '写实摄影', '') + row(IC.theme, '国风水墨', '') + row(IC.theme, '赛博霓虹', '') + row(IC.theme, '极简几何', ''))
-    + head('我的作品')
-    + '<div class="empty">' + IC.video + '<br>还没有生成记录<br>输入描述开始创作吧</div>'
-    + '</div>';
+/* ===== 开屏 ===== */
+const splash=document.getElementById('splash');let splashTimer;
+function runSplash(){
+  splash.classList.remove('hide');
+  const bar=document.getElementById('spBar');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';
+  clearTimeout(splashTimer);splashTimer=setTimeout(()=>splash.classList.add('hide'),2500);
+}
+function replaySplash(){runSplash();}
+runSplash();
+
+/* ===== 首页数据（全部新手状态） ===== */
+const funcs=[
+ ['全部游戏','186 款','grid','cat'],['消除乐园','42 款','play','game:星消奇遇'],['跑酷冒险','28 款','bolt','game:方块旅程'],
+ ['益智解谜','35 款','brain','game:泡泡森林'],['音乐节奏','31 款','music','game:节奏星球'],
+ ['充值','通道','wallet','wallet:充值'],['提现','通道','bank','wallet:提现'],
+ ['奖励中心','新手指引','gift','demo:奖励中心'],['我的客服','在线','head','service'],['我的收藏','0 款','star','demo:我的收藏']
+];
+document.getElementById('funcs').innerHTML=funcs.map(f=>`<div class="gi" data-act="${f[3]}"><div class="box">${svg(f[2])}</div><div class="n">${f[0]}</div><div class="s">${f[1]}</div></div>`).join('');
+
+const games=[['星消奇遇','NO.01','◆','关卡消除 · 12.6 万人在玩','gv1'],['方块旅程','NO.02','◇','拼图闯关 · 8.4 万人在玩','gv2'],['泡泡森林','NO.03','○','休闲配对 · 6.9 万人在玩','gv3'],['节奏星球','NO.04','△','音乐节奏 · 5.2 万人在玩','gv4'],['星轨跑酷','NO.05','⬡','跑酷收集 · 3.8 万人在玩','gv5']];
+document.getElementById('games').innerHTML=games.map(g=>`<div class="gcard" data-game="${g[0]}"><div class="gcover ${g[4]}"><span class="gno">${g[1]}</span>${g[2]}</div><div class="gbody"><h5>${g[0]}</h5><p>${g[3]}</p><div class="ggo">进入关卡 ›</div></div></div>`).join('');
+
+const tasks=[['01','play','完成第一局游戏','0 / 1 局','新手奖励 +10 星','off'],['02','cal','连续签到 3 天','0 / 3 天','头像框','off'],['03','cup','通关任意关卡','0 / 1 关','纪念徽章','off']];
+document.getElementById('tasks').innerHTML=tasks.map(t=>`<div class="row"><div class="ri">${svg(t[1])}</div><div class="rt"><h4>${t[2]}</h4><p>${t[3]}</p></div><div class="rr">${t[4]}<span class="st ${t[5]}">待完成</span></div></div>`).join('');
+document.getElementById('feed').innerHTML=[['cal','欢迎加入枫叶国际','账号创建成功，去玩第一局吧','刚刚'],['gift','新手礼包待领取','完成第一局即可领取','刚刚']].map(f=>`<div class="row"><div class="ri">${svg(f[0])}</div><div class="rt"><h4>${f[1]}</h4><p>${f[2]}</p></div><div class="rr">${f[3]}</div></div>`).join('');
+
+document.getElementById('tags').innerHTML=['全部','消除','跑酷','解谜','音乐','拼图','竞速','限时'].map((t,i)=>`<span class="tag${i?'':' on'}">${t}</span>`).join('');
+const cats=[['◆','消除合集','三消 / 连消 / 点消','42 款'],['⚡','跑酷闯关','跳跃 / 躲避 / 收集','28 款'],['◇','益智解谜','数独 / 推理 / 找不同','35 款'],['△','音乐节奏','点击 / 长按 / 连击','31 款'],['⬡','拼图积木','拼图 / 搭建 / 图形','18 款'],['◎','休闲竞技','计时 / 闯关 / 排行','22 款'],['▣','每日签到','体力 / 头像框 / 星星','今日可领'],['☆','我的收藏','常玩的小游戏','0 款']];
+document.getElementById('cgrid').innerHTML=cats.map(c=>`<div class="card cg" data-game="${c[1]}"><div class="ce">${c[0]}</div><h4>${c[1]}</h4><p>${c[2]}</p><div class="cn">${c[3]} ›</div></div>`).join('');
+document.getElementById('hotlist').innerHTML=[['01','play','星消奇遇 · 新关卡','12.6 万人在玩'],['02','music','节奏星球 · 限时活动','5.2 万人在玩'],['03','bolt','星轨跑酷 · 第 9 赛季','3.8 万人在玩']].map(r=>`<div class="row"><div class="ri">${svg(r[1])}</div><div class="rt"><h4>${r[0]}　${r[2]}</h4><p>${r[3]}</p></div><div class="rr">热度 ›</div></div>`).join('');
+
+document.getElementById('chips').innerHTML=['充值怎么用不了','提现怎么用不了','怎么开始玩游戏','奖励在哪领','卡顿反馈'].map(c=>`<span class="chip">${c}</span>`).join('');
+document.getElementById('chat').innerHTML=[['bot','欢迎来到枫叶国际 🍁 我是客服枫妹～新账号有什么不懂的都可以问我。','09:41'],['me','我是新用户，怎么开始玩？','09:41'],['bot','点首页「游戏大厅」里任意一张卡片就能进入关卡，通关后可以在「奖励中心」领新手礼包 ✓','09:42']].map(m=>`<div class="msg ${m[0]==='me'?'me':''}"><div class="ma">${m[0]==='me'?'新':'客'}</div><div class="bub">${m[1]}<time>${m[2]}</time></div></div>`).join('');
+document.getElementById('faq').innerHTML=[['我是新用户，数据为什么都是 0？','这是新注册账号，余额、对局、通关、收藏都为 0，完成任务后会逐步增加。'],['怎么开始玩游戏？','首页「游戏大厅」或底部「游戏」页，点任意卡片即可进入可玩的休闲关卡。'],['充值为什么一直处理中？','充值界面是占位，未接入：不会扣款、不会生成订单，请求会保持在处理中。'],['提现为什么用不了？','提现界面是占位，未接入结算通道，可提金额 0.00，不会生成提现单，也不存在到账流程。']].map(f=>`<div class="fq"><div class="fq-q">${f[0]}<span>＋</span></div><div class="fq-a"><div>${f[1]}</div></div></div>`).join('');
+
+document.getElementById('msgList').innerHTML=[['📢','欢迎加入枫叶国际','账号创建成功，去游戏大厅玩第一局吧','刚刚',0],['🎁','新手礼包待领取','完成第一局游戏即可领取','刚刚',0]].map(m=>`<div class="mrow"><div class="mi">${m[0]}</div><div class="mt"><h4>${m[1]}<time>${m[3]}</time></h4><p>${m[2]}</p></div></div>`).join('');
+
+const mine=[['👤','我的等级','Lv.1 新手','toast'],['gift','奖励中心','新手礼包待领取','toast'],['chart','游戏记录','暂无记录','toast'],['wallet','充值','占位 · 通道未开放','wallet:充值'],['bank','提现','占位 · 未接入结算','wallet:提现'],['target','成就徽章','0 / 40','toast'],['star','我的收藏','0 款','toast'],['head','我的客服','联系记录与工单','service'],['help','帮助中心','常见问题与指引','toast'],['lock','隐私与安全','账号与授权管理','toast']];
+document.getElementById('mineList').innerHTML=mine.map(m=>{
+  const act=m[3]==='toast'?`toast('${m[1]}（）')`:(m[3]==='service'?"go('service')":`openWallet('${m[3].split(':')[1]}')`);
+  const icon=m[0].startsWith('<')?m[0]:(m[0].length>2?m[0]:svg(m[0]).replace('<svg','<svg style="width:15px;height:15px"'));
+  return `<div class="lr" onclick="${act}"><span class="le">${icon}</span><span class="ln">${m[1]}</span><span class="ld">${m[2]}</span><span class="lar">›</span></div>`;
+}).join('');
+
+/* ===== 导航 ===== */
+const tabs=[...document.querySelectorAll('.tab')],liquid=document.getElementById('liquid');
+function go(p){
+  closeGame();closeWallet();
+  document.querySelectorAll('.page').forEach(x=>{x.classList.toggle('active',x.id==='page-'+p);if(x.classList.contains('active'))x.scrollTop=0;});
+  tabs.forEach((t,i)=>{t.classList.toggle('active',t.dataset.p===p);if(t.dataset.p===p)liquid.style.left=(i*20)+'%';});
+}
+tabs.forEach(t=>t.addEventListener('click',()=>go(t.dataset.p)));
+let tt;
+function toast(s){const el=document.getElementById('toast');el.textContent=s;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),1900);}
+
+document.querySelectorAll('.gi').forEach(f=>f.addEventListener('click',()=>{
+  const a=f.dataset.act;
+  if(a==='cat'){go('cat');return;}
+  if(a==='service'){go('service');return;}
+  if(a.startsWith('game:')){buildGame(a.slice(5));return;}
+  if(a.startsWith('wallet:')){openWallet(a.split(':')[1]);return;}
+  toast(f.querySelector('.n').textContent+'（）');
+}));
+document.querySelectorAll('[data-game]').forEach(g=>g.addEventListener('click',()=>buildGame(g.dataset.game)));
+document.querySelectorAll('.tag').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tag').forEach(x=>x.classList.remove('on'));t.classList.add('on');toast('筛选 · '+t.textContent);}));
+document.querySelectorAll('.fq-q').forEach(q=>q.addEventListener('click',()=>q.parentElement.classList.toggle('open')));
+document.querySelectorAll('.mrow').forEach(m=>m.addEventListener('click',()=>toast('打开消息（）')));
+
+/* ===== 可玩的休闲小游戏 ===== */
+const SYMS=['◆','◇','○','△','⬡','☆'];let opened=[],lock=false,score=0,steps=0,pairs=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildGame(name){
+  closeWallet();document.getElementById('gName').textContent=name;
+  resetGame();document.getElementById('game').classList.add('on');document.getElementById('game').scrollTop=0;
+  document.getElementById('toast').classList.add('low');toast('已进入《'+name+'》· 关卡 1-1');
+}
+function closeGame(){document.getElementById('game').classList.remove('on');if(!document.getElementById('wallet').classList.contains('on'))document.getElementById('toast').classList.remove('low');}
+function resetGame(){
+  opened=[];lock=false;score=0;steps=0;pairs=0;document.getElementById('gWin').classList.remove('on');
+  document.getElementById('gGrid').innerHTML=shuffle([...SYMS,...SYMS]).map(s=>`<div class="gcell" data-s="${s}" onclick="flip(this)"><span class="qm">?</span><span class="sym">${s}</span></div>`).join('');upd();
+}
+function upd(){document.getElementById('gScore').textContent=score;document.getElementById('gSteps').textContent=steps;document.getElementById('gPairs').textContent=pairs+'/6';}
+function flip(el){
+  if(lock||el.classList.contains('open')||el.classList.contains('done'))return;
+  el.classList.add('open');opened.push(el);
+  if(opened.length===2){
+    steps++;lock=true;upd();const a=opened[0],b=opened[1];
+    if(a.dataset.s===b.dataset.s){setTimeout(()=>{a.classList.add('done');b.classList.add('done');pairs++;score+=10;opened=[];lock=false;upd();if(pairs===6)document.getElementById('gWin').classList.add('on');},320);}
+    else{setTimeout(()=>{[a,b].forEach(x=>x.classList.remove('open'));opened=[];lock=false;upd();},700);}
   }
-};
+}
 
-PAGES.ai_doc = {
-  title: 'AI 文档总结',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="aibox"><div class="aibox-ico">' + IC.bill + '</div>'
-    +   '<b>上传文档，即刻提炼</b><p>支持 PDF / Word / 图片文字，最长 500 页</p></div>'
-    + btn('选择文件', 'primary')
-    + head('最近处理')
-    + group(kv('会议纪要.pdf', '<span class="badge gray">已完成</span>') + kv('产品规划.docx', '<span class="badge gray">已完成</span>'))
-    + '</div>';
-  }
-};
+/* ===== 充值 / 提现：两个界面 + 正常状态流（提交→处理→结果） ===== */
+let wTimer=null,wProg=0,wKind='充值';
+const STAGE_TEXT=['正在连接…','正在校验账户状态…','正在等待通道响应…'];
+const AMTS=[['6','基础'],['30','常用'],['68','进阶'],['128','优选'],['328','尊享'],['648','典藏']];
+document.getElementById('amts').innerHTML=AMTS.map((a,i)=>`<div class="amt${i?'':' sel'}" data-v="${a[0]}"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+const CHANS=[['微','微信支付','未接入','c1'],['支','支付宝','未接入','c2'],['卡','银行卡','未接入','c3']];
+document.getElementById('chans').innerHTML=CHANS.map((c,i)=>`<div class="chan${i?'':' sel'}" data-i="${i}"><span class="ci ${c[3]}">${c[0]}</span><span class="cn">${c[1]}</span><span class="cs">${c[2]}</span><span class="radio"></span></div>`).join('');
+document.querySelectorAll('#amts .amt').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('#amts .amt').forEach(x=>x.classList.remove('sel'));a.classList.add('sel');}));
+document.querySelectorAll('#chans .chan').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('#chans .chan').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');}));
 
-PAGES.ai_voice = {
-  title: 'AI 语音助手',
-  render: function(){
-    return '<div class="page">'
-    + group(
-        '<div class="row"><div class="row-l"><span>语音唤醒</span></div><div class="row-r">' + swith(true, true) + '</div></div>'
-        + '<div class="row"><div class="row-l"><span>唤醒词</span></div><div class="row-r"><span class="val">小艺小艺</span><span class="ar"></span></div></div>'
-        + '<div class="row"><div class="row-l"><span>音色</span></div><div class="row-r"><span class="val gold-t">女声 · 温柔</span><span class="ar"></span></div></div>'
-        + '<div class="row"><div class="row-l"><span>连续对话</span></div><div class="row-r">' + swith(true, true) + '</div></div>'
-      )
-    + tip('语音数据在设备端处理，仅在你确认后才会上传。')
-    + '</div>';
-  }
-};
-
-PAGES.ai_theme = {
-  title: 'AI 主题生成',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="aibox"><div class="aibox-ico">' + IC.theme + '</div>'
-    +   '<b>一句话生成专属主题</b><p>自动生成壁纸、图标与锁屏，至尊会员可保存高清原图</p></div>'
-    + head('灵感模板')
-    + group(row(IC.theme, '金色磨砂', '至尊风格') + row(IC.theme, '晨雾森林', '') + row(IC.theme, '深海微光', ''))
-    + '</div>';
-  }
-};
-
-/* ---------------- Petal One ---------------- */
-PAGES.petal = {
-  title: 'Petal One',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="hero"><div class="vipcard petalcard">'
-    +   '<div class="vip-top"><div class="plogo big">' + IC.petal + '</div>'
-    +     '<div class="vinfo"><div class="vname">Petal One 至尊版</div>'
-    +       '<div class="vsub"><span class="badge">审核中</span><span class="vlevel">多会员合一套餐</span></div></div></div>'
-    +   '<div class="petal-price"><b class="gold-t">¥ 69</b><span>/ 月 · 至尊专享价</span></div>'
-    + '</div></div>'
-    + head('套餐包含（7 项）')
-    + group(
-        row(IC.cloud, '华为云空间 2TB', '至尊加赠')
-        + row(IC.music, '华为音乐 会员', '')
-        + row(IC.video, '华为视频 会员', '')
-        + row(IC.theme, '华为主题 会员', '')
-        + row(IC.game, '游戏中心 特权', '')
-        + row(IC.bill, '华为阅读 会员', '')
-        + row(IC.ai, '小艺 AI 至尊版', '<span class="gold-t">独占</span>')
-      )
-    + head('订阅信息')
-    + group(kv('订阅状态', '<span class="badge">审核中</span>') + kv('生效方式', '审核通过后自动生效') + kv('扣费方式', '华为钱包 · 自动续费') + kv('下一扣费日', '——'))
-    + group(row(IC.bill, '订阅管理', '关闭自动续费', 'petal_manage') + row(IC.bill, '购买记录', '', 'orders'))
-    + btn('查看审核进度', 'gold', 'petal_status')
-    + tip('演示页面，未发生任何真实订阅与扣费。')
-    + '</div>';
-  }
-};
-
-PAGES.petal_status = {
-  title: '审核进度',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="timeline">'
-    +   '<div class="tl on"><i></i><div><b>提交订阅申请</b><span>已于今日 09:24 提交</span></div></div>'
-    +   '<div class="tl on"><i></i><div><b>资格校验通过</b><span>至尊会员身份核验完成</span></div></div>'
-    +   '<div class="tl cur"><i></i><div><b>人工审核中</b><span>预计 1–2 个工作日内完成</span></div></div>'
-    +   '<div class="tl"><i></i><div><b>权益生效</b><span>生效后立即享受 7 项服务</span></div></div>'
-    + '</div>'
-    + group(kv('申请编号', 'PO-****-2024') + kv('套餐', 'Petal One 至尊版') + kv('月费', '¥ 69.00'))
-    + btn('联系专属客服', 'ghost', 'help')
-    + '</div>';
-  }
-};
-
-PAGES.petal_manage = {
-  title: '订阅管理',
-  render: function(){
-    return '<div class="page">'
-    + group(
-        row(IC.bill, '当前套餐', 'Petal One 至尊版')
-        + '<div class="row"><div class="row-l"><span>自动续费</span></div><div class="row-r">' + swith(true, true) + '</div></div>'
-        + row(IC.card, '付款方式', '华为钱包', 'wallet')
-        + row(IC.clock, '下次扣费', '——')
-      )
-    + btn('取消订阅', 'danger')
-    + "</div>";
-  }
-};
-
-/* ---------------- 权益中心 ---------------- */
-PAGES.benefits = {
-  title: '会员权益中心',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="hero"><div class="benefitcard">'
-    +   '<div class="bc-row"><div><span class="bc-lab">至尊会员</span><b class="gold-t">7 项专属权益</b></div><span class="badge">Lv.9</span></div>'
-    +   '<div class="bc-grid">'
-    +     '<div data-go="b_cloud"><i>' + IC.cloud + '</i><span>2TB 云空间</span></div>'
-    +     '<div data-go="b_service"><i>' + IC.headset + '</i><span>极速客服</span></div>'
-    +     '<div data-go="b_gift"><i>' + IC.gift + '</i><span>年度礼包</span></div>'
-    +     '<div data-go="b_sale"><i>' + IC.card + '</i><span>专属折扣</span></div>'
-    +   '</div>'
-    + '</div></div>'
-    + head('全部权益')
-    + group(
-        row(IC.cloud, '2TB 云空间扩容', '已生效', 'b_cloud')
-        + row(IC.headset, '7×24 极速客服', '已生效', 'b_service')
-        + row(IC.gift, '年度专属礼包', '待领取', 'b_gift')
-        + row(IC.card, '购机专属折扣', '95 折', 'b_sale')
-        + row(IC.star, '新品优先购', '已生效', 'b_new')
-        + row(IC.theme, '专属主题皮肤', '3 款', 'b_skin')
-        + row(IC.ai, 'AI 算力无限', '已生效', 'ai')
-      )
-    + tip('权益随会员等级变动，具体以实际页面为准。')
-    + '</div>';
-  }
-};
-
-PAGES.b_cloud = {
-  title: '2TB 云空间',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="ringwrap">'
-    +   '<div class="ring"><svg width="74" height="74"><circle cx="37" cy="37" r="31" stroke="#eceef2" stroke-width="7" fill="none"/><circle cx="37" cy="37" r="31" stroke="url(#g1)" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="195" stroke-dashoffset="169"/><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8cf8b"/><stop offset="1" stop-color="#b8912f"/></linearGradient></defs></svg><span class="pct gold-t">13%</span></div>'
-    +   '<div class="rt"><b>至尊扩容 2 TB</b><span>已用 7.3 GB / 2,048 GB<br>剩余约 2,040 GB</span></div>'
-    + '</div>'
-    + head('权益说明')
-    + group(kv('档位', '至尊专属 2TB') + kv('生效时间', '会员期内持续有效') + kv('共享成员', '可邀请 5 位家人'))
-    + btn('管理家庭成员', 'ghost', 'family')
-    + '</div>';
-  }
-};
-
-PAGES.b_service = {
-  title: '极速客服',
-  render: function(){
-    return '<div class="page">'
-    + group(kv('服务等级', '<span class="gold-t">至尊专线</span>') + kv('平均接通', '8 秒') + kv('服务时间', '7×24 小时'))
-    + head('服务方式')
-    + group(row(IC.headset, '在线人工客服', '优先接入', 'help') + row(IC.phone, '专属热线', '400-***-****'))
-    + '</div>';
-  }
-};
-
-PAGES.b_gift = {
-  title: '年度专属礼包',
-  render: function(){
-    return '<div class="page">'
-    + group(kv('2024 至尊礼包', '<span class="badge">待领取</span>') + kv('内容', '云空间券 + 主题券 + 音乐月卡') + kv('有效期', '30 天内领取'))
-    + btn('立即领取', 'gold', '', 'claimGift')
-    + '</div>';
-  }
-};
-
-PAGES.b_sale = {
-  title: '购机专属折扣',
-  render: function(){
-    return '<div class="page">'
-    + group(kv('折扣力度', '<span class="gold-t">95 折</span>') + kv('适用机型', 'Mate 系列 / P 系列') + kv('使用次数', '每年 2 次'))
-    + btn('去选购', 'primary', 'orders')
-    + '</div>';
-  }
-};
-
-PAGES.b_new = { title:'新品优先购', render:function(){ return '<div class="page">' + group(kv('特权状态','已生效') + kv('说明','新品开售前 24 小时可优先下单')) + '<div class="empty">' + IC.star + '<br>暂无待开售新品</div></div>'; } };
-
-PAGES.b_skin = { title:'专属主题皮肤', render:function(){ return '<div class="page">' + group(row(IC.theme,'鎏金岁月','已下载') + row(IC.theme,'暗夜金砂','已下载') + row(IC.theme,'至尊皇冠','可下载')) + btn('去主题商店','ghost','ai_theme') + '</div>'; } };
-
-/* ---------------- 成长值 / 优惠券 ---------------- */
-PAGES.growth = {
-  title: '成长值明细',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="ringwrap">'
-    +   '<div class="ring"><svg width="74" height="74"><circle cx="37" cy="37" r="31" stroke="#eceef2" stroke-width="7" fill="none"/><circle cx="37" cy="37" r="31" stroke="url(#g2)" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="195" stroke-dashoffset="35"/><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8cf8b"/><stop offset="1" stop-color="#b8912f"/></linearGradient></defs></svg><span class="pct gold-t">82%</span></div>'
-    +   '<div class="rt"><b>Lv.9 至尊会员</b><span>成长值 98,600<br>距 Lv.10 荣耀之巅 还需 2,140</span></div>'
-    + '</div>'
-    + head('最近记录')
-    + group(
-        kv('Petal One 订阅', '<span class="gold-t">+1,200</span>')
-        + kv('云空间续费', '<span class="gold-t">+300</span>')
-        + kv('每日签到', '<span class="gold-t">+10</span>')
-        + kv('兑换权益', '<span style="color:#8a8f99">-500</span>')
-      )
-    + tip('成长值每年 1 月 1 日按 50% 折算，具体以规则为准。')
-    + '</div>';
-  }
-};
-
-PAGES.coupons = {
-  title: '优惠券与礼包',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="coupon"><div class="cp-l"><b>¥ 100</b><span>满 1000 可用</span></div><div class="cp-r"><b>云空间扩容券</b><span>有效期至 2024-12-31</span></div></div>'
-    + '<div class="coupon"><div class="cp-l"><b>9.5<span>折</span></b><span>购机专享</span></div><div class="cp-r"><b>至尊会员折扣券</b><span>有效期至 2024-12-31</span></div></div>'
-    + '<div class="coupon gray"><div class="cp-l"><b>¥ 30</b><span>已使用</span></div><div class="cp-r"><b>主题商城券</b><span>2024-06-30 已过期</span></div></div>'
-    + btn('领取更多优惠', 'gold', 'benefits')
-    + '</div>';
-  }
-};
-
-/* ---------------- 云空间 ---------------- */
-PAGES.cloud = {
-  title: '云空间',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="ringwrap">'
-    +   '<div class="ring"><svg width="74" height="74"><circle cx="37" cy="37" r="31" stroke="#eceef2" stroke-width="7" fill="none"/><circle cx="37" cy="37" r="31" stroke="#0a59f7" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="195" stroke-dashoffset="169"/></svg><span class="pct">13%</span></div>'
-    +   '<div class="rt"><b>7.3 GB / 55 GB</b><span>至尊会员 2TB 待激活<br>升级后可释放全部空间</span></div>'
-    + '</div>'
-    + btn('了解至尊 2TB 方案', 'gold', 'b_cloud')
-    + head('存储分类')
-    + group(
-        row(IC.video, '图片 / 视频', '4.1 GB', 'cloud_list')
-        + row(IC.order, '文档', '1.6 GB', 'cloud_list')
-        + row(IC.music, '录音 / 音频', '0.9 GB', 'cloud_list')
-        + row(IC.device, '备份数据', '0.7 GB', 'cloud_list')
-      )
-    + head('管理')
-    + group(
-        row(IC.clock, '最近删除', '', 'cloud_trash')
-        + row(IC.card, '云空间套餐', '55 GB', 'cloud_package')
-        + row(IC.user, '空间共享', '', 'family')
-      )
-    + tip('数据统计为演示内容，非真实用量。')
-    + '</div>';
-  }
-};
-
-PAGES.cloud_list = {
-  title: '文件详情',
-  render: function(){
-    return '<div class="page">'
-    + group(kv('文件总数', '1,286 个') + kv('占用空间', '4.1 GB') + kv('最近同步', '刚刚'))
-    + head('按类型')
-    + group(row(IC.video, '照片', '918 张') + row(IC.video, '视频', '64 段') + row(IC.video, '截图', '304 张'))
-    + btn('清理无用文件', 'ghost', '', 'cleanCloud')
-    + '</div>';
-  }
-};
-
-PAGES.cloud_trash = { title:'最近删除', render:function(){ return '<div class="page">' + group(kv('已删除文件','128 个') + kv('占用空间','0.4 GB') + kv('保留期限','30 天后自动清除')) + btn('清空回收站','danger','','cleanTrash') + '</div>'; } };
-
-PAGES.cloud_package = {
-  title: '云空间套餐',
-  render: function(){
-    return '<div class="page">'
-    + group(row(IC.card, '50 GB', '¥ 6 / 月', 'cloud_buy') + row(IC.card, '200 GB', '¥ 15 / 月', 'cloud_buy') + row(IC.card, '2 TB 至尊', '会员免费', 'cloud_buy'))
-    + tip('套餐价格仅作界面演示。')
-    + '</div>';
-  }
-};
-PAGES.cloud_buy = { title:'套餐详情', render:function(){ return '<div class="page">' + group(kv('当前套餐','55 GB') + kv('目标套餐','2 TB 至尊') + kv('支付方式','会员权益抵扣')) + btn('确认开通','gold','','buyCloud') + '</div>'; } };
-
-/* ---------------- 账号与安全 ---------------- */
-PAGES.security = {
-  title: '账号与安全',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="gcard"><div class="gt">账号安全等级</div><div class="gb gold-t">至尊守护 · 极高</div><div class="gbars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>'
-    + head('基础信息')
-    + group(
-        row(IC.user, '昵称', '枫叶', 'profile')
-        + row(IC.phone, '手机号', '188 **** 2601', 'phone')
-        + row(IC.key, '华为账号', 'hid_*****', 'hwid')
-        + row(IC.qr, '账号二维码', '', 'acc_qr')
-      )
-    + head('安全设置')
-    + group(
-        row(IC.lock, '修改密码', '90 天前修改', 'pwd')
-        + row(IC.shield, '双重验证', '<span class="gold-t">已开启</span>', 'twofa')
-        + row(IC.device, '登录设备管理', '3 台设备', 'devices')
-        + row(IC.locate, '查找设备', '2 台设备', 'finddevice')
-        + row(IC.key, '应用授权', '5 个应用', 'apps')
-      )
-    + head('账号操作')
-    + group(
-        row(IC.exit, '退出登录', '', 'logout')
-        + row(IC.info, '注销账号', '', 'deactivate')
-      )
-    + '</div>';
-  }
-};
-
-PAGES.profile = {
-  title: '个人信息',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="pcard"><div class="pav"><span>枫</span><em class="crown">♛</em></div><div class="pn"><b>枫叶</b><span class="gold-t">至尊会员 Lv.9</span></div></div>'
-    + group(
-        row(IC.user, '头像', '', 'avatar')
-        + row(IC.user, '昵称', '枫叶', 'nick')
-        + kv('性别', '保密')
-        + kv('国家 / 地区', '中国')
-        + kv('生日', '未设置')
-      )
-    + tip('为保护隐私，本页展示的生日、手机号等信息均已脱敏或留空。')
-    + btn('编辑资料', 'ghost', '', 'editProfile')
-    + '</div>';
-  }
-};
-
-PAGES.nick = { title:'修改昵称', render:function(){ return '<div class="page">' + group(kv('当前昵称','枫叶') + kv('新昵称','<input class="inp" placeholder="请输入新昵称">')) + tip('昵称 30 天内仅可修改 1 次。') + btn('保存','primary','','saveNick') + '</div>'; } };
-PAGES.avatar = { title:'更换头像', render:function(){ return '<div class="page">' + '<div class="pcard"><div class="pav"><span>枫</span></div></div>' + group(row(IC.video,'从相册选择','','') + row(IC.ai,'AI 生成头像','','ai_img')) + btn('拍照','ghost','','') + '</div>'; } };
-PAGES.acc_qr = { title:'账号二维码', render:function(){ return '<div class="page">' + '<div class="qrbox">' + IC.qr + '</div>' + tip('扫描二维码可在其他设备快速登录，二维码 5 分钟内有效。') + btn('刷新二维码','ghost','','refreshQr') + '</div>'; } };
-
-PAGES.phone = {
-  title: '手机号',
-  render: function(){
-    return '<div class="page">'
-    + group(kv('当前手机号', '<span class="mono">188 **** 2601</span>') + kv('绑定状态', '<span class="gold-t">已绑定</span>') + kv('绑定时间', '2019-03-12'))
-    + head('安全提醒')
-    + group(row(IC.phone, '更换手机号', '', 'phone_change') + row(IC.shield, '短信验证', '<span class="badge">已开启</span>', 'twofa'))
-    + tip('为避免隐私泄露，此处号码已做掩码处理。')
-    + '</div>';
-  }
-};
-
-PAGES.phone_change = {
-  title: '更换手机号',
-  render: function(){
-    return '<div class="page">'
-    + group(kv('原手机号','<span class="mono">188 **** 2601</span>') + kv('新手机号','<input class="inp" placeholder="请输入新号码">') + kv('验证码','<input class="inp" placeholder="6 位数字">'))
-    + btn('获取验证码', 'ghost', '', 'sendCode')
-    + btn('提交变更', 'primary', '', 'changePhone')
-    + tip('该操作将为演示，不会真实发送短信。')
-    + '</div>';
-  }
-};
-
-PAGES.hwid = {
-  title: '华为账号 ID',
-  render: function(){
-    return '<div class="page">'
-    + group(kv('账号 ID', '<span class="mono">hid_*****</span>') + kv('注册时间', '2019-03-12') + kv('账号类型', '个人账号'))
-    + head('用途')
-    + tip('账号 ID 用于好友添加、设备登录与服务绑定，请勿向他人透露完整 ID。')
-    + btn('复制 ID', 'ghost', '', 'copyHwid')
-    + '</div>';
-  }
-};
-
-PAGES.pwd = {
-  title: '修改密码',
-  render: function(){
-    return '<div class="page">'
-    + group(kv('当前密码','<input class="inp" type="password" placeholder="请输入当前密码">') + kv('新密码','<input class="inp" type="password" placeholder="8-32 位">') + kv('确认密码','<input class="inp" type="password" placeholder="再次输入">'))
-    + tip('建议使用字母、数字与符号组合，避免与其他网站重复。')
-    + btn('确认修改', 'primary', '', 'savePwd')
-    + '</div>';
-  }
-};
-
-PAGES.twofa = {
-  title: '双重验证',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="gcard"><div class="gt">当前状态</div><div class="gb gold-t">已开启 · 至尊守护</div></div>'
-    + head('验证方式')
-    + group(kv('短信验证', swith(true, true)) + kv('验证器 App', swith(true, true)) + kv('指纹 / 人脸', swith(false)))
-    + head('常用设备')
-    + group(row(IC.phone, 'Mate 60 Pro', '可信设备') + row(IC.device, 'MateBook X', '可信设备'))
-    + tip('开启后，新设备登录需二次确认。')
-    + '</div>';
-  }
-};
-
-PAGES.apps = { title:'应用授权', render:function(){ return '<div class="page">' + group(row(IC.game,'游戏中心','已授权') + row(IC.music,'华为音乐','已授权') + row(IC.video,'华为视频','已授权') + row(IC.cloud,'云空间','已授权') + row(IC.ai,'小艺','已授权')) + btn('全部取消授权','danger','','revokeAll') + '</div>'; } };
-PAGES.deactivate = { title:'注销账号', render:function(){ return '<div class="page">' + tip('注销后，账号内云空间、会员权益、订单记录等数据将永久删除且不可恢复。') + group(kv('云空间数据','7.3 GB 将被清除') + kv('会员权益','剩余 128 天将作废') + kv('冷静期','7 天')) + btn('申请注销','danger','','deactivateNow') + btn('返回','ghost','security') + '</div>'; } };
-
-PAGES.logout = {
-  title: '退出登录',
-  render: function(){
-    return '<div class="page">'
-    + tip('退出后本机将不再保留登录状态，云空间与会员权益需重新登录使用。')
-    + group(kv('当前账号','<span class="mono">hid_*****</span>') + kv('设备','Mate 60 Pro'))
-    + btn('确认退出', 'danger', '', 'doLogout')
-    + btn('取消', 'ghost', 'home')
-    + '</div>';
-  }
-};
-
-/* ---------------- 设备 ---------------- */
-PAGES.devices = {
-  title: '登录设备管理',
-  render: function(){
-    return '<div class="page">'
-    + head('当前设备')
-    + group('<div class="dev"><span class="di">' + IC.phone + '</span><div class="dd"><b>Mate 60 Pro</b><span>Android 14 · 本机</span></div><em class="badge goldbd">在线</em></div>')
-    + head('其他设备')
-    + group(
-        '<div class="dev"><span class="di">' + IC.device + '</span><div class="dd"><b>MateBook X Pro</b><span>Windows 11 · 2 天前</span></div><em class="dot off"></em></div>'
-        + '<div class="dev"><span class="di">' + IC.device + '</span><div class="dd"><b>MatePad 11</b><span>HarmonyOS 4 · 5 天前</span></div><em class="dot off"></em></div>'
-      )
-    + btn('退出全部其他设备', 'danger', '', 'logoutOthers')
-    + tip('如发现陌生设备，请立即修改密码。')
-    + '</div>';
-  }
-};
-
-PAGES.finddevice = {
-  title: '查找设备',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="mapbox"><div class="pin">' + IC.locate + '</div><span class="maptip">演示地图区域</span></div>'
-    + head('我的设备（2）')
-    + group(
-        row(IC.phone, 'Mate 60 Pro', '在线 · 附近', 'find_one')
-        + row(IC.device, 'MatePad 11', '离线 · 2 天前', 'find_one')
-      )
-    + group(row(IC.lock, '丢失模式', '', 'lostmode') + row(IC.exit, '擦除数据', '', 'erase'))
-    + tip('位置信息为界面演示，不涉及真实定位。')
-    + '</div>';
-  }
-};
-
-PAGES.find_one = {
-  title: '设备详情',
-  render: function(){
-    return '<div class="page">'
-    + group(kv('设备名称','Mate 60 Pro') + kv('状态','<span class="gold-t">在线</span>') + kv('电量','86%') + kv('最后定位','刚刚'))
-    + btn('播放铃声', 'ghost', '', 'playSound')
-    + btn('设为丢失模式', 'primary', 'lostmode')
-    + '</div>';
-  }
-};
-
-PAGES.lostmode = { title:'丢失模式', render:function(){ return '<div class="page">' + group(kv('状态',swith(true,true)) + kv('锁屏留言','<input class="inp" placeholder="拾到请联系…">') + kv('联系号码','<input class="inp" placeholder="备用号码">')) + btn('开启丢失模式','gold','','doLost') + '</div>'; } };
-PAGES.erase = { title:'擦除数据', render:function(){ return '<div class="page">' + tip('此操作将清除设备全部数据，且需重新激活，请谨慎使用。') + btn('确认擦除','danger','','doErase') + btn('取消','ghost','finddevice') + '</div>'; } };
-
-/* ---------------- 钱包与账单 ---------------- */
-PAGES.wallet = {
-  title: '华为钱包',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="wcard"><div class="wl"><span class="gold-t">至尊钱包</span><b>¥ 8,888.00</b><span class="mono">余额可用</span></div><div class="wr">' + IC.card + '</div><i class="shine"></i></div>'
-    + '<div class="quick">'
-    +   '<div class="q" data-go="recharge"><em>' + IC.card + '</em><span>充值</span></div>'
-    +   '<div class="q" data-go="withdraw"><em>' + IC.bill + '</em><span>提现</span></div>'
-    +   '<div class="q" data-go="bills"><em>' + IC.order + '</em><span>账单</span></div>'
-    +   '<div class="q" data-go="paycode"><em>' + IC.qr + '</em><span>付款码</span></div>'
-    + '</div>'
-    + head('钱包卡片')
-    + group(row(IC.card, '华为信用卡', '已绑定', 'paycards') + row(IC.card, '交通卡', '余额 ¥ 46.50', 'paycards') + row(IC.card, '门禁卡', '2 张', 'paycards'))
-    + head('服务')
-    + group(row(IC.shield, '支付安全', '至尊保护中', 'paysafe') + row(IC.bill, '发票管理', '', 'invoices'))
-    + '</div>';
-  }
-};
-
-PAGES.recharge = { title:'充值', render:function(){ return '<div class="page">' + '<div class="chips"><span class="chip">¥ 100</span><span class="chip">¥ 300</span><span class="chip">¥ 500</span><span class="chip">¥ 1000</span></div>' + group(kv('充值金额','<input class="inp" placeholder="请输入金额">') + kv('支付方式','华为钱包 · 信用卡')) + btn('确认充值','gold','','doRecharge') + '</div>'; } };
-PAGES.withdraw = { title:'提现', render:function(){ return '<div class="page">' + group(kv('可提现余额','¥ 8,888.00') + kv('提现金额','<input class="inp" placeholder="请输入金额">') + kv('到账银行卡','**** 6688')) + btn('确认提现','primary','','doWithdraw') + tip('提现将在 1-3 个工作日内到账。') + '</div>'; } };
-
-PAGES.bills = {
-  title: '账单',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="ringwrap"><div class="rt"><b>本月支出 ¥ 1,286.40</b><span>较上月 -12%<br>共 18 笔交易</span></div></div>'
-    + head('最近交易')
-    + group(
-        kv('华为云空间续费 · 09-18', '<span style="color:#e5443c">-¥ 68.00</span>')
-        + kv('Petal One 至尊年卡 · 09-12', '<span style="color:#e5443c">-¥ 1,188.00</span>')
-        + kv('退款 · 主题商城 · 09-08', '<span class="gold-t">+¥ 30.00</span>')
-        + kv('华为音乐会员 · 09-03', '<span style="color:#e5443c">-¥ 60.40</span>')
-      )
-    + btn('查看全部账单', 'ghost', 'bill_all')
-    + '</div>';
-  }
-};
-
-PAGES.bill_all = { title:'全部账单', render:function(){ return '<div class="page">' + '<div class="chips"><span class="chip on">本月</span><span class="chip">近三月</span><span class="chip">今年</span></div>' + group(kv('本月合计','¥ 1,286.40') + kv('收入','¥ 30.00') + kv('支出','¥ 1,316.40') + kv('笔数','18 笔')) + tip('账单数据为界面演示内容。') + '</div>'; } };
-PAGES.invoices = { title:'发票管理', render:function(){ return '<div class="page">' + group(row(IC.bill,'云空间续费发票','可开票','') + row(IC.bill,'会员订阅发票','可开票','') + row(IC.bill,'历史发票','12 张','')) + btn('申请开票','primary','','doInvoice') + '</div>'; } };
-PAGES.paycode = { title:'付款码', render:function(){ return '<div class="page">' + '<div class="qrbox">' + IC.qr + '</div>' + tip('向商家出示付款码即可完成支付，请勿截图分享。') + btn('刷新付款码','ghost','','refreshPay') + '</div>'; } };
-PAGES.paycards = { title:'钱包卡片', render:function(){ return '<div class="page">' + group(row(IC.card,'华为信用卡','**** 6688','card_one') + row(IC.card,'交通卡','余额 ¥ 46.50','card_one') + row(IC.card,'门禁卡 1','已启用','card_one') + row(IC.card,'门禁卡 2','已启用','card_one')) + btn('添加卡片','ghost','','addCard') + '</div>'; } };
-PAGES.card_one = { title:'卡片详情', render:function(){ return '<div class="page">' + group(kv('卡片类型','信用卡') + kv('卡号','**** **** **** 6688') + kv('有效期','**/**')) + group(kv('免密支付',swith(true,true)) + kv('单笔限额','¥ 1,000')) + btn('解绑卡片','danger','','unbindCard') + '</div>'; } };
-PAGES.paysafe = { title:'支付安全', render:function(){ return '<div class="page">' + '<div class="gcard"><div class="gt">安全等级</div><div class="gb gold-t">至尊保护 · 五重防护</div><div class="gbars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>' + group(kv('指纹支付',swith(true,true)) + kv('人脸支付',swith(true,true)) + kv('大额二次验证',swith(true,true)) + kv('异地支付拦截',swith(true,true))) + tip('如遇可疑交易，可在此一键冻结钱包。') + btn('冻结钱包','danger','','freezeWallet') + '</div>'; } };
-
-/* ---------------- 订单 ---------------- */
-PAGES.orders = {
-  title: '我的订单',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="chips"><span class="chip on">全部</span><span class="chip">待付款</span><span class="chip">待收货</span><span class="chip">已完成</span></div>'
-    + group(
-        row(IC.phone, 'HUAWEI Mate 60 Pro', '待收货', 'order_one')
-        + row(IC.device, 'HUAWEI MatePad 11', '已完成', 'order_one')
-        + row(IC.cloud, '云空间 2TB 年包', '已完成', 'order_one')
-      )
-    + head('售后服务')
-    + group(row(IC.headset, '退换 / 维修', '', 'aftersale') + row(IC.bill, '发票申请', '', 'invoices'))
-    + tip('订单信息为界面演示，非真实交易。')
-    + '</div>';
-  }
-};
-
-PAGES.order_one = {
-  title: '订单详情',
-  render: function(){
-    return '<div class="page">'
-    + group(kv('订单号','<span class="mono">2024 **** 8821</span>') + kv('状态','<span class="gold-t">待收货</span>') + kv('金额','¥ 6,999.00'))
-    + head('商品')
-    + group(row(IC.phone,'HUAWEI Mate 60 Pro','雅川青 · 512GB','') + kv('数量','1 件'))
-    + head('物流')
-    + group(kv('承运商','顺丰速运') + kv('运单号','<span class="mono">SF******7721</span>') + kv('预计送达','明日 18:00 前'))
-    + btn('查看物流', 'primary', 'logistics')
-    + '</div>';
-  }
-};
-
-PAGES.logistics = { title:'物流轨迹', render:function(){ return '<div class="page">' + '<div class="timeline"><div class="tl on"><b>派送中</b><span>今日 09:12 · 深圳南山</span></div><div class="tl on"><b>到达网点</b><span>今日 06:40 · 深圳南山网点</span></div><div class="tl"><b>运输中</b><span>昨日 22:05 · 东莞中转</span></div><div class="tl"><b>已揽收</b><span>昨日 14:30 · 华为官方仓</span></div></div></div>'; } };
-PAGES.aftersale = { title:'退换 / 维修', render:function(){ return '<div class="page">' + group(row(IC.headset,'申请退货','','') + row(IC.shield,'申请换货','','') + row(IC.device,'预约维修','','') + row(IC.clock,'服务进度','1 单处理中','')) + tip('至尊会员享优先处理通道。') + btn('联系专属客服','gold','b_service') + '</div>'; } };
-
-/* ---------------- 家庭 ---------------- */
-PAGES.family = {
-  title: '家庭成员',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="gcard"><div class="gt">家庭组</div><div class="gb">3 / 6 位成员</div></div>'
-    + head('成员')
-    + group(
-        '<div class="dev"><span class="di">' + IC.user + '</span><div class="dd"><b>枫叶（我）</b><span>管理员 · 至尊会员</span></div><em class="badge goldbd">管理员</em></div>'
-        + '<div class="dev"><span class="di">' + IC.user + '</span><div class="dd"><b>成员 A</b><span>共享 2TB 云空间</span></div><em class="dot off"></em></div>'
-        + '<div class="dev"><span class="di">' + IC.user + '</span><div class="dd"><b>成员 B</b><span>共享 2TB 云空间</span></div><em class="dot off"></em></div>'
-      )
-    + head('共享内容')
-    + group(kv('云空间共享', swith(true,true)) + kv('会员权益共享', swith(true,true)) + kv('购买记录共享', swith(false)))
-    + btn('邀请家庭成员', 'gold', 'family_invite')
-    + '</div>';
-  }
-};
-PAGES.family_invite = { title:'邀请成员', render:function(){ return '<div class="page">' + group(kv('邀请方式','<span class="gold-t">至尊专属邀请链接</span>') + kv('剩余名额','3 位') + kv('有效期','7 天')) + btn('复制邀请链接','primary','','copyInvite') + tip('成员加入后需确认共享权限。') + '</div>'; } };
-
-/* ---------------- 帮助与关于 ---------------- */
-PAGES.help = {
-  title: '帮助与客服',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="srch"><span>' + IC.headset + '</span><input placeholder="描述你遇到的问题"></div>'
-    + head('常见问题')
-    + group(
-        row(IC.lock, '忘记密码怎么办', '', 'faq1')
-        + row(IC.cloud, '云空间已满如何处理', '', 'faq2')
-        + row(IC.petal, '会员权益如何查看', '', 'faq3')
-        + row(IC.phone, '如何更换绑定手机号', '', 'faq4')
-      )
-    + head('联系客服')
-    + group(row(IC.headset, '在线客服', '<span class="gold-t">至尊优先</span>', 'b_service') + row(IC.phone, '热线 400-***-****', '', ''))
-    + btn('提交问题工单', 'ghost', '', 'newTicket')
-    + '</div>';
-  }
-};
-
-PAGES.faq1 = { title:'忘记密码', render:function(){ return '<div class="page">' + tip('你可通过已绑定手机号或可信设备验证身份后重置密码。') + group(kv('方式一','短信验证码重置') + kv('方式二','可信设备确认') + kv('方式三','账号申诉')) + btn('去重置密码','primary','pwd') + '</div>'; } };
-PAGES.faq2 = { title:'云空间已满', render:function(){ return '<div class="page">' + tip('云空间达到上限后，新照片将无法自动同步。') + group(kv('清理建议','删除最近删除中的文件') + kv('扩容方案','至尊 2TB 免费扩容')) + btn('前往云空间','primary','cloud') + '</div>'; } };
-PAGES.faq3 = { title:'会员权益', render:function(){ return '<div class="page">' + tip('至尊会员共 8 项专属权益，可在会员页查看详情。') + btn('查看权益','primary','benefits') + '</div>'; } };
-PAGES.faq4 = { title:'更换手机号', render:function(){ return '<div class="page">' + tip('需同时验证原手机号与新手机号，验证通过后立即生效。') + btn('去更换','primary','phone_change') + '</div>'; } };
-
-PAGES.about = {
-  title: '关于',
-  render: function(){
-    return '<div class="page">'
-    + '<div class="aboutbox"><div class="ab-logo">' + IC.petal + '</div><b>华为账号 · 至尊演示版</b><span>Version 1.0.0（演示）</span></div>'
-    + group(
-        kv('界面性质','前端演示页面')
-        + kv('数据说明','全部为虚构脱敏数据')
-        + kv('设计参考','华为账号 App 视觉风格')
-      )
-    + head('协议')
-    + group(row(IC.info,'用户协议','','terms') + row(IC.shield,'隐私政策','','privacy') + row(IC.info,'开源许可','','terms'))
-    + tip('本页面为界面还原演示，与华为公司无关联，不含任何真实用户数据。')
-    + '</div>';
-  }
-};
-
-PAGES.terms = { title:'用户协议', render:function(){ return '<div class="page">' + '<div class="doc">本页面为界面演示，协议内容为占位文本。请以官方发布的最新条款为准。<br><br>1. 服务说明<br>2. 账号使用规范<br>3. 隐私与数据保护<br>4. 会员权益说明<br>5. 免责声明</div></div>'; } };
-PAGES.privacy = { title:'隐私政策', render:function(){
-  return '<div class="page">'
-  + head('数据与隐私')
-  + '<div class="group">'
-  + row(IC.info, '信息收集范围', '<span class="val">最小必要原则</span>')
-  + row(IC.lock, '本地存储', '<span class="val">仅浏览器本地</span>')
-  + row(IC.shield, '数据上传', '<span class="gold-t">无</span>')
-  + row(IC.user, '第三方共享', '<span class="val">不存在</span>')
-  + '</div>'
-  + head('脱敏说明')
-  + '<div class="doc">页面中展示的手机号（188 **** 2601）、华为号（hid_*****）、昵称等均为脱敏后的示例值，仅用于视觉排版演示，不对应任何真实个人。<br><br>本演示页面不收集、不上传、不存储任何个人信息，卸载或清空浏览器数据即彻底清除。</div>'
-  + head('你的权利')
-  + '<div class="doc">1. 知情权：本页已完整说明数据流向<br>2. 删除权：清除浏览器缓存即可删除全部本地数据<br>3. 拒绝权：无需授权任何权限即可浏览全部功能<br>4. 更正权：演示数据可由开发者随时替换</div>'
-  + tip('真实产品请查阅华为官方隐私政策。本页与华为公司无关联。')
-  + '</div>';
-} };
-
-/* 兜底页 */
-PAGES._404 = { title:'页面不存在', render:function(){ return '<div class="page">' + '<div class="empty">' + IC.info + '<br>该页面尚未实现</div>' + btn('返回首页','primary','home') + '</div>'; } };
-
-</script>
-
-<!-- ===== 内联 JS 第二部分：路由与交互（原 app.js） ===== -->
-<script>
-/* ============================================================
-   app.js —— 路由与交互
-   ============================================================ */
-(function(){
-  'use strict';
-
-  var views   = document.getElementById('views');
-  var navTitle= document.getElementById('navTitle');
-  var btnBack = document.getElementById('btnBack');
-  var btnMore = document.getElementById('btnMore');
-  var navbar  = document.getElementById('navbar');
-  var inputbar= document.getElementById('inputbar');
-  var chatInput=document.getElementById('chatInput');
-  var btnSend = document.getElementById('btnSend');
-
-  var stack = [];          /* 历史栈 */
-  var current = 'home';
-
-  /* ---------- 渲染 ---------- */
-  function render(id, push){
-    var page = PAGES[id] || PAGES._404;
-    if(!PAGES[id]) id = '_404';
-
-    var wrap = document.createElement('div');
-    /* active 负责显示（.view.active{display:block}），in/in-right 负责过渡动画 */
-    wrap.className = 'view active' + (push ? ' in-right' : '');
-    wrap.dataset.page = id;
-    wrap.innerHTML = page.render();
-
-    /* 旧视图淡出后移除 */
-    var old = views.querySelectorAll('.view');
-    if(old.length){
-      for(var i=0;i<old.length;i++){
-        (function(el){
-          el.classList.remove('active');
-          el.classList.add(push ? 'out-left' : 'out-right');
-          setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 260);
-        })(old[i]);
-      }
-    }
-    views.appendChild(wrap);
-
-    /* 更替过渡类 */
-    requestAnimationFrame(function(){
-      wrap.classList.remove('in-right');
-      wrap.classList.add('in');
-    });
-
-    navTitle.textContent = page.title;
-    navTitle.classList.toggle('gold-t', id !== 'home' && isVipPage(id));
-    btnBack.style.visibility = stack.length ? 'visible' : 'hidden';
-    navbar.classList.toggle('vipbar', id !== 'home');
-
-    /* AI 输入条仅在 AI 相关页显示 */
-    inputbar.classList.toggle('show', id === 'ai' || id === 'ai_chat');
-
-    views.scrollTop = 0;
-    bindSwitches(wrap);
-    animateNumbers(wrap);
-  }
-
-  function isVipPage(id){
-    return /^(petal|benefits|growth|coupons|b_)/.test(id);
-  }
-
-  /* ---------- 导航 ---------- */
-  function go(id){
-    if(!id) return;
-    if(id === current) return;
-    if(PAGES[id] === undefined && id !== 'home'){
-      /* 未实现的页面走兜底 */
-      stack.push(current); current = '_404';
-      history.pushState({id:'_404'}, '', '#' + id);
-      render('_404', true);
-      return;
-    }
-    stack.push(current);
-    current = id;
-    history.pushState({id:id}, '', '#' + id);
-    render(id, true);
-  }
-
-  function back(){
-    if(!stack.length) return;
-    var prev = stack[stack.length - 1];
-    /* 交给浏览器驱动历史，popstate 里统一渲染，避免 hash 与视图错位 */
-    if(location.hash.replace('#','') !== prev){
-      history.back();
-    } else {
-      stack.pop();
-      current = prev;
-      render(prev, false);
-    }
-  }
-
-  /* ---------- 全局点击代理 ---------- */
-  document.addEventListener('click', function(e){
-    var t = e.target.closest('[data-go]');
-    if(t){
-      var id = t.getAttribute('data-go');
-      if(id) { e.preventDefault(); go(id); }
-      return;
-    }
-    var sw = e.target.closest('.sw');
-    if(sw){ sw.classList.toggle('on'); return; }
-    var chip = e.target.closest('.chip');
-    if(chip){
-      var sibs = chip.parentNode.children;
-      for(var i=0;i<sibs.length;i++) sibs[i].classList.remove('on');
-      chip.classList.add('on');
-      return;
-    }
+function openWallet(which){
+  closeGame();document.getElementById('wallet').classList.add('on');
+  document.getElementById('toast').classList.add('low');
+  switchWallet(which);
+}
+function closeWallet(){
+  document.getElementById('wallet').classList.remove('on');
+  clearInterval(wTimer);wTimer=null;
+  if(!document.getElementById('game').classList.contains('on'))document.getElementById('toast').classList.remove('low');
+}
+function switchWallet(which){
+  wKind=which;
+  clearInterval(wTimer);wTimer=null;wProg=0;
+  document.getElementById('wTitle').textContent=which;
+  document.getElementById('segR').classList.toggle('on',which==='充值');
+  document.getElementById('segW').classList.toggle('on',which==='提现');
+  document.getElementById('paneR').classList.toggle('on',which==='充值');
+  document.getElementById('paneW').classList.toggle('on',which==='提现');
+  // 重置按钮与状态
+  ['R','W'].forEach(k=>{
+    const btn=document.getElementById('btn'+k);btn.disabled=false;
+    btn.textContent=k==='R'?'确认充值':'申请提现';
+    document.getElementById('stage'+k).classList.remove('on');
+    document.getElementById('prog'+k).style.width='0';
   });
+  document.getElementById('wBody').scrollTop=0;
+}
+function submitWallet(kind){
+  const k=kind==='充值'?'R':'W',btn=document.getElementById('btn'+k);
+  if(btn.disabled)return;
+  btn.disabled=true;btn.textContent=kind+'处理中…';
+  document.getElementById('stage'+k).classList.add('on');
+  document.getElementById('stage'+k+'t').textContent=kind+'处理中…';
+  const st=document.getElementById('stage'+k);
+  st.classList.remove('ok','fail');
+  wProg=0;clearInterval(wTimer);
+  let tick=0;
+  wTimer=setInterval(()=>{
+    wProg=Math.min(100,wProg+(wProg<60?15:wProg<90?8:5));
+    document.getElementById('prog'+k).style.width=wProg+'%';
+    document.getElementById('stage'+k+'p').textContent=STAGE_TEXT[Math.min(STAGE_TEXT.length-1,Math.floor(tick/2))];
+    tick++;
+    if(wProg>=100){ finishWallet(kind,k,btn); }
+  },220);
+  document.getElementById('stage'+k).scrollIntoView({behavior:'smooth',block:'nearest'});
+  toast(kind+'请求已提交，正在处理…');
+}
+/* 正常终态：环境未接入真实支付，明确返回“未完成”，不卡住、不伪造成功 */
+function finishWallet(kind,k,btn){
+  clearInterval(wTimer);wTimer=null;
+  const st=document.getElementById('stage'+k);
+  st.classList.add('fail');
+  document.getElementById('stage'+k+'t').textContent=kind+'服务器加载异常';
+  document.getElementById('stage'+k+'p').textContent =
+    kind==='充值'
+      ? '当前为界面，未接入真实，本次未扣款、未生成订单。接入正式支付后即可完成充值。'
+      : '当前为界面，未接入真实结算通道，可提金额为 0.00，未生成提现单。开通结算后即可正常提现。';
+  btn.disabled=false;btn.textContent=kind==='充值'?'重新充值':'重新提现';
+  toast(kind+'未完成：服务器失败'+(kind==='充值'?'支付':'结算')+'通道');
+}
 
-  btnBack.addEventListener('click', back);
-
-  btnMore.addEventListener('click', function(){
-    var sheet = document.querySelector('.sheet');
-    if(!sheet){
-      sheet = document.createElement('div');
-      sheet.className = 'sheet';
-      sheet.innerHTML =
-        '<div class="sheet-in">'
-        + '<div class="si-t">更多</div>'
-        + '<div class="si" data-go="about">' + '关于本页' + '</div>'
-        + '<div class="si" data-go="privacy">隐私说明</div>'
-        + '<div class="si" data-go="help">帮助与反馈</div>'
-        + '<div class="si" data-go="security">账号与安全</div>'
-        + '<div class="si cancel">取消</div>'
-        + '</div>';
-      document.body.appendChild(sheet);
-      sheet.addEventListener('click', function(ev){
-        var c = ev.target.closest('.si.cancel') || ev.target === sheet;
-        if(c){ sheet.remove(); }
-        else if(ev.target.closest('[data-go]')) { setTimeout(function(){ sheet.remove(); }, 10); }
-      });
-    } else {
-      sheet.remove();
-    }
-  });
-
-  /* ---------- AI 输入 ---------- */
-  function sendMsg(){
-    var v = (chatInput.value || '').trim();
-    if(!v) return;
-    var pv = views.querySelector('.view[data-page="ai_chat"]');
-    if(!pv){ go('ai_chat'); pv = views.querySelector('.view[data-page="ai_chat"]'); }
-    var box = pv && pv.querySelector('.chatbox');
-    if(!box) return;
-    var me = document.createElement('div');
-    me.className = 'msg me';
-    me.textContent = v;
-    box.appendChild(me);
-    chatInput.value = '';
-    views.scrollTop = views.scrollHeight;
-
-    setTimeout(function(){
-      var ai = document.createElement('div');
-      ai.className = 'msg ai';
-      ai.innerHTML = '收到，我是至尊版小艺 ✦<br>这是界面演示，暂未接入真实模型能力。你可以继续浏览「会员权益」「云空间」「账号安全」等模块体验完整层级。';
-      box.appendChild(ai);
-      views.scrollTop = views.scrollHeight;
-    }, 420);
-  }
-  if(btnSend) btnSend.addEventListener('click', sendMsg);
-  if(chatInput) chatInput.addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ e.preventDefault(); sendMsg(); }
-  });
-
-  /* ---------- 开关初始化 ---------- */
-  function bindSwitches(root){
-    var list = root.querySelectorAll('.sw');
-    for(var i=0;i<list.length;i++) list[i].style.transition = 'background .22s, box-shadow .22s';
-  }
-
-  /* ---------- 数字滚动 ---------- */
-  function animateNumbers(root){
-    var nodes = root.querySelectorAll('[data-count]');
-    for(var i=0;i<nodes.length;i++){
-      (function(el){
-        var target = parseFloat(el.getAttribute('data-count')) || 0;
-        var dec = (el.getAttribute('data-dec')|0);
-        var start = null, dur = 900;
-        function step(now){
-          if(!start) start = now;
-          var p = Math.min((now - start)/dur, 1);
-          var ease = 1 - Math.pow(1 - p, 3);
-          el.textContent = (target * ease).toFixed(dec);
-          if(p < 1) requestAnimationFrame(step);
-          else el.textContent = target.toFixed(dec);
-        }
-        requestAnimationFrame(step);
-      })(nodes[i]);
-    }
-  }
-
-  /* ---------- 哈希 / 历史 ---------- */
-  window.addEventListener('popstate', function(e){
-    var id = (e.state && e.state.id) || (location.hash || '').replace('#','') || 'home';
-    if(!PAGES[id]) id = 'home';
-    if(id === current) return;
-
-    /* 若目标正是栈顶，说明是「后退」，出栈 */
-    if(stack.length && stack[stack.length - 1] === id){
-      stack.pop();
-    } else if(stack.indexOf(id) >= 0){
-      /* 跳回历史中间位置，截断栈 */
-      stack = stack.slice(0, stack.indexOf(id));
-    } else {
-      stack.push(current);
-    }
-    current = id;
-    history.replaceState({id: id}, '', '#' + id);
-    render(id, false);
-  });
-
-  /* ---------- 启动 ---------- */
-  function boot(){
-    var h = (location.hash || '').replace('#','');
-    var startId = (h && PAGES[h]) ? h : 'home';
-    current = startId;
-    render(startId, false);
-    history.replaceState({id:startId}, '', '#' + startId);
-  }
-
-  boot();
-})();
-
+/* ===== 客服对话 ===== */
+const chat=document.getElementById('chat');
+function bubble(text,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');const t=new Date().toTimeString().slice(0,5);
+  d.innerHTML=`<div class="ma">${me?'新':'客'}</div><div class="bub">${text}<time>${t}</time></div>`;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+const replies={
+ '怎么开始':'点首页「游戏大厅」或底部「游戏」页，任意卡片都能进入可玩的休闲关卡 ✓',
+ '奖励':'新手礼包在「奖励中心」，完成第一局游戏后即可领取。','充值':'充值界面是占位，未接入：提交后会走完处理流程并明确提示“未完成”，不会扣款、不会生成订单；接入正式支付后即可充值。','提现':'提现界面是占位，未接入结算通道，可提金额 0.00：提交后会明确提示“未完成”，不生成提现单；开通结算后即可提现。',
+ '卡顿':'建议关闭后台应用后重试；若仍卡顿可提交工单，我们会跟进优化。','人工':'正在为你转接人工客服，请稍候～'
+};
+function send(){
+  const i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;
+  bubble(v,true);i.value='';
+  let r='已收到你的问题，客服枫妹正在核实，稍后为你答复～如需人工协助可点击「转人工」。';
+  for(const k in replies){if(v.includes(k)){r=replies[k];break;}}
+  setTimeout(()=>bubble(r,false),700);
+}
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{document.getElementById('chatInput').value=c.textContent;send();}));
 </script>
 </body>
 </html>
