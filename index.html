@@ -225,7 +225,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","WenQuanYi Micro
 .chan.sel{border-color:var(--blue);background:var(--blue-l)}
 .chan.sel .radio{border-color:var(--blue)}
 .chan.sel .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--blue)}
-  
+
+
 
 .field{margin-bottom:11px}
 .field label{display:block;font-size:11px;color:var(--sub);margin-bottom:6px}
@@ -270,7 +271,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","WenQuanYi Micro
 .gwin.on{display:block}
 .gwin h4{font-size:16px;font-weight:700}.gwin p{font-size:11px;color:var(--sub);margin:9px 0 18px;line-height:1.7}
 .gwin button{border:0;padding:10px 26px;border-radius:9px;background:var(--blue);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
-
 /* ===== 底部液态玻璃（普通浅色） ===== */
 .tabbar{position:absolute;z-index:170;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));height:64px;display:flex;align-items:center}
 .tbg{position:absolute;inset:0;border-radius:18px;overflow:hidden;
@@ -379,14 +379,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","WenQuanYi Micro
         <div class="h-ico" onclick="toast('暂无新通知')"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i class="dot"></i></div>
         <div class="avt" onclick="go('mine')">新</div>
       </div>
-
+      
+      
       
 
       <!-- 资金卡：充值 / 提现 首页直达 -->
       <div class="card fund">
         <div class="f-top"><span class="f-lbl">账户余额</span><span class="f-tag">新手账号</span></div>
-        <div class="f-num">0.00<small>元</small></div>
-        <div class="f-sub">今日充值 0.00　·　今日提现 0.00　·　暂无交易记录</div>
+        <div class="f-num">999<small>元</small></div>
+        <div class="f-sub">今日充值 999　·　今日提现 999　·　暂无交易记录</div>
         <div class="f-btns">
           <button class="f-btn pri" onclick="openWallet('充值')">充值</button>
           <button class="f-btn sec" onclick="openWallet('提现')">提现</button>
@@ -517,7 +518,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","WenQuanYi Micro
       <div class="wpane on" id="paneR">
         <div class="act-strip"><b>活动文字</b>　新人闯关季进行中：完成第一局领新手礼包（体力 +2、星星 +20、限定头像框）。本页充值通道为占位，未接入支付。</div>
         <div class="demo"><b>环境</b><br>本界面仅展示页面结构，服务器异常。确认后不会扣款、不会生成真实订单，也不产生资金往来。</div>
-        <div class="card bal"><div class="bl">当前余额（）</div><div class="bv">0.00</div><div class="bd">新手账号 · 暂无交易记录</div></div>
+        <div class="card bal"><div class="bl">当前余额（）</div><div class="bv">999</div><div class="bd">新手账号 · 暂无交易记录</div></div>
         <div class="card wbox">
           <h4>选择充值金额</h4><div class="wp">以下面额均为占位数据</div>
           <div class="amts" id="amts"></div>
@@ -538,11 +539,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","WenQuanYi Micro
       <!-- 提现界面 -->
       <div class="wpane" id="paneW">
         <div class="act-strip"><b>活动文字</b>　本周闯关排行榜周日 22:00 结算，前 100 名得纪念徽章；活动奖励仅含游戏内装扮，不涉及资金。本页结算通道为占位。</div>
-        <div class="demo"><b>环境</b><br>本界面仅展示页面结构，未接入结算通道。可提金额为 0.00，确认后不会生成提现单，也不存在到账流程。</div>
-        <div class="card bal"><div class="bl">可提金额（）</div><div class="bv">0.00</div><div class="bd">账户余额 0.00　·　今日提现次数 0/3</div></div>
+        <div class="demo"><b>环境</b><br>本界面仅展示页面结构，未接入结算通道。可提金额为 999，确认后不会生成提现单，也不存在到账流程。</div>
+        <div class="card bal"><div class="bl">可提金额（）</div><div class="bv">999</div><div class="bd">账户余额 999　·　今日提现次数 0/3</div></div>
         <div class="card wbox">
           <h4>提现信息</h4><div class="wp">请填写提现金额与到账账户（均为）</div>
-          <div class="field"><label>提现金额</label><input class="inp" id="wAmount" type="number" placeholder="0.00"><div class="hint">当前可提 0.00　·　<span style="color:var(--blue)" onclick="document.getElementById('wAmount').value='0.00'">全部提现</span></div></div>
+          <div class="field"><label>提现金额</label><input class="inp" id="wAmount" type="number" placeholder="999"><div class="hint">当前可提 999　·　<span style="color:var(--blue)" onclick="document.getElementById('wAmount').value='999'">全部提现</span></div></div>
           <div class="field"><label>到账账户</label><input class="inp" id="wAccount" placeholder="请输入到账账户"><div class="hint">未绑定账户　·　<span style="color:var(--blue)" onclick="toast('绑定账户（）')">去绑定</span></div></div>
           <div class="field"><label>资金密码</label><input class="inp" id="wPwd" type="password" placeholder="请设置 / 输入资金密码"><div class="hint">页面，无需真实密码</div></div>
           <button class="wbtn" id="btnW" onclick="submitWallet('提现')">申请提现</button>
@@ -551,7 +552,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","WenQuanYi Micro
             <div class="sh"><i class="spin"></i><span id="stageWt">提现处理中…</span></div>
             <div class="sp" id="stageWp">正在校验账户与结算通道，请稍候…</div>
             <div class="wprog"><i id="progW"></i></div>
-            <div class="wtip">环境未接入结算通道：提交后会走完处理流程并明确返回“未完成”，可提金额 0.00，不生成提现单。开通结算后即可正常提现。</div>
+            <div class="wtip">环境未接入结算通道：提交后会走完处理流程并明确返回“未完成”，可提金额 999，不生成提现单。开通结算后即可正常提现。</div>
           </div>
         </div>
         <div class="card wlog" id="logW"><div class="lgh">提现记录</div><div class="empty">暂无记录</div></div>
@@ -585,8 +586,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","WenQuanYi Micro
 <script>
 /* ===== SVG 线性图标（普通） ===== */
 
-
-  
 const I={
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
  play:'<polygon points="8,5 19,12 8,19"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
@@ -643,7 +642,7 @@ document.getElementById('hotlist').innerHTML=[['01','play','星消奇遇 · 新�
 
 document.getElementById('chips').innerHTML=['充值怎么用不了','提现怎么用不了','怎么开始玩游戏','奖励在哪领','卡顿反馈'].map(c=>`<span class="chip">${c}</span>`).join('');
 document.getElementById('chat').innerHTML=[['bot','欢迎来到枫叶国际 🍁 我是客服枫妹～新账号有什么不懂的都可以问我。','09:41'],['me','我是新用户，怎么开始玩？','09:41'],['bot','点首页「游戏大厅」里任意一张卡片就能进入关卡，通关后可以在「奖励中心」领新手礼包 ✓','09:42']].map(m=>`<div class="msg ${m[0]==='me'?'me':''}"><div class="ma">${m[0]==='me'?'新':'客'}</div><div class="bub">${m[1]}<time>${m[2]}</time></div></div>`).join('');
-document.getElementById('faq').innerHTML=[['我是新用户，数据为什么都是 0？','这是新注册账号，余额、对局、通关、收藏都为 0，完成任务后会逐步增加。'],['怎么开始玩游戏？','首页「游戏大厅」或底部「游戏」页，点任意卡片即可进入可玩的休闲关卡。'],['充值为什么一直处理中？','充值界面是占位，未接入：不会扣款、不会生成订单，请求会保持在处理中。'],['提现为什么用不了？','提现界面是占位，未接入结算通道，可提金额 0.00，不会生成提现单，也不存在到账流程。']].map(f=>`<div class="fq"><div class="fq-q">${f[0]}<span>＋</span></div><div class="fq-a"><div>${f[1]}</div></div></div>`).join('');
+document.getElementById('faq').innerHTML=[['我是新用户，数据为什么都是 0？','这是新注册账号，余额、对局、通关、收藏都为 0，完成任务后会逐步增加。'],['怎么开始玩游戏？','首页「游戏大厅」或底部「游戏」页，点任意卡片即可进入可玩的休闲关卡。'],['充值为什么一直处理中？','充值界面是占位，未接入：不会扣款、不会生成订单，请求会保持在处理中。'],['提现为什么用不了？','提现界面是占位，未接入结算通道，可提金额 999，不会生成提现单，也不存在到账流程。']].map(f=>`<div class="fq"><div class="fq-q">${f[0]}<span>＋</span></div><div class="fq-a"><div>${f[1]}</div></div></div>`).join('');
 
 document.getElementById('msgList').innerHTML=[['📢','欢迎加入枫叶国际','账号创建成功，去游戏大厅玩第一局吧','刚刚',0],['🎁','新手礼包待领取','完成第一局游戏即可领取','刚刚',0]].map(m=>`<div class="mrow"><div class="mi">${m[0]}</div><div class="mt"><h4>${m[1]}<time>${m[3]}</time></h4><p>${m[2]}</p></div></div>`).join('');
 
@@ -768,9 +767,9 @@ function finishWallet(kind,k,btn){
   document.getElementById('stage'+k+'p').textContent =
     kind==='充值'
       ? '当前为界面，未接入真实，本次未扣款、未生成订单。接入正式支付后即可完成充值。'
-      : '当前为界面，未接入真实结算通道，可提金额为 0.00，未生成提现单。开通结算后即可正常提现。';
+      : '当前为界面，未接入真实结算通道，可提金额为 999，未生成提现单。开通结算后即可正常提现。';
   btn.disabled=false;btn.textContent=kind==='充值'?'重新充值':'重新提现';
-  toast(kind+'未完成：服务器失败'+(kind==='充值'?'支付':'结算')+'通道');
+  toast(kind+'给你提现了，我希哥们吃什么'+(kind==='充值'?'支付':'结算')+'通道');
 }
 
 /* ===== 客服对话 ===== */
@@ -779,7 +778,7 @@ function bubble(text,me){const d=document.createElement('div');d.className='msg'
   d.innerHTML=`<div class="ma">${me?'新':'客'}</div><div class="bub">${text}<time>${t}</time></div>`;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
 const replies={
  '怎么开始':'点首页「游戏大厅」或底部「游戏」页，任意卡片都能进入可玩的休闲关卡 ✓',
- '奖励':'新手礼包在「奖励中心」，完成第一局游戏后即可领取。','充值':'充值界面是占位，未接入：提交后会走完处理流程并明确提示“未完成”，不会扣款、不会生成订单；接入正式支付后即可充值。','提现':'提现界面是占位，未接入结算通道，可提金额 0.00：提交后会明确提示“未完成”，不生成提现单；开通结算后即可提现。',
+ '奖励':'新手礼包在「奖励中心」，完成第一局游戏后即可领取。','充值':'充值界面是占位，未接入：提交后会走完处理流程并明确提示“未完成”，不会扣款、不会生成订单；接入正式支付后即可充值。','提现':'提现界面是占位，未接入结算通道，可提金额 999：提交后会明确提示“未完成”，不生成提现单；开通结算后即可提现。',
  '卡顿':'建议关闭后台应用后重试；若仍卡顿可提交工单，我们会跟进优化。','人工':'正在为你转接人工客服，请稍候～'
 };
 function send(){
